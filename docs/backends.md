@@ -94,6 +94,38 @@ To run something on one device and not on all, a plugin sets the timer on that o
 Use a UTC RFC 3339 time for `at`. Setting a timer with the same name replaces it. Timer names follow the
 [data key rules](data.md#keys-and-limits). A plugin gets `stop` before an orderly shutdown.
 
+## Notifications
+
+A backend can notify the user without a window or any permission. For example, a timer handler can
+send a reminder to every control panel on the network.
+
+```js
+await nodi.notices.show({
+  kind: "question", text: "Review the monthly report", id: "review-2026-12",
+  window: "report", params: { month: "2026-12" }, key: "2026-12"
+}, call);
+```
+
+In Go, use `nodi.Notices.Show(ctx, nodi.Notice{Kind: "done", Text: "Report ready"})`.
+The same rules apply to native plugins.
+
+- Use `done`, `error` or `question` for `kind`. Write one line of 1 to 200 Unicode code points in
+  `text`. It must contain more than whitespace and cannot contain control characters, U+2028 or U+2029.
+- Clicking opens your `window` type (default `main`). Omit it if the plugin has no windows.
+  In that case the notification cannot be opened.
+- Only a type with `multiple: true` accepts `params` (a JSON object of at most 4 KiB) or `key`
+  (1 to 1024 UTF-16 code units). As with `nodi.window.open`, a matching key reuses the open window.
+  A key without params supplies `{}`.
+- If several devices may send the same reminder, give it the same `id` on each device. Use 1 to 128
+  ASCII letters, digits, dots, underscores or hyphens. Each browser shows it once per plugin.
+  Use a different ID for the next reminder.
+
+An open panel shows a desktop notification even when the target window is open. Avoid sending one
+if the window already showed the same notice. Each device keeps the latest 20 per plugin and syncs
+them on reconnection. Opening a panel adds missed notifications to its unread history without
+popping them up. See [Notifications](ui.md#notifications) for browser behavior.
+Invalid fields give `bad_request`. If synchronized storage is unavailable, the request gives `unavailable`.
+
 ## Logging and errors
 
 Use `debug`, `info`, `warn` or `error`. The SDK truncates text to 4 KiB and does not wait for an answer. Log calls do not use ordinary request slots.

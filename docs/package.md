@@ -95,7 +95,7 @@ and `windows` to `{}` for a plugin without windows. At least one backend or wind
 - Set `multiple` to allow more windows of that type with their own `params`.
 - Optional `close` is `"remove"` (the default), `"minimize"` or `"ask"`.
 - Optional `tabs: true` allows grouping windows of the same plugin and type. It requires `multiple: true` and defaults to `false`.
-- Optional `opens` lists the file types a window can receive. It requires `multiple: true` when nonempty. Each of
+- Optional `opens` lists the file types a window can receive. It requires `multiple: true` even for an empty list. Each of
   at most 100 entries is `*` (any file) or a lowercase extension without a dot matching `^[a-z0-9_-]{1,32}$`.
   Both can appear together. Each entry, including `*`, may occur only once in the app. The default is an empty list.
   See [Opening files](files.md#opening-files) for the startup arguments.

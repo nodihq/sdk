@@ -133,6 +133,11 @@ without control characters for the summary. The panel uses the plugin's name and
 adds a history entry even behind other windows or in a background browser tab. A minimized window
 or an inactive tab in a group also shows a desktop notice. Opening it selects the window.
 
+[Backend notifications](backends.md#notifications) appear on the desktop even when the window is
+open. Avoid sending one if your window already showed it. Use the same `id` on each device for a
+shared reminder. Clicking opens the requested window when available. A panel opened later shows
+missed notifications as unread in Notifications.
+
 Desktop notices never take focus. The user can reach them with Tab. A `done` notice lasts five seconds of visible time. Hover, focus
 inside or a hidden browser tab pauses the timer. Errors and questions stay until dismissed
 or until the window opens. History keeps the latest 200 entries per browser. Opening the window or

@@ -34,6 +34,7 @@ A `*nodi.Error` has `Code` and `Message`.
 | `nodi.Data.Set(ctx, key, value)`, `nodi.Data.Remove(ctx, key)` | Store or remove a value. The same methods work on `nodi.Local`. |
 | `nodi.Data.List(ctx)`, `nodi.Local.List(ctx)` | Keys. |
 | `nodi.Data.Device(ctx)` | This plugin's name for this device. |
+| `nodi.Notices.Show(ctx, nodi.Notice{Kind: "done", Text: "Backup complete"})` | Post a [notification](backends.md#notifications). Returns an error on failure. Optional fields are `Window`, `Params`, `Key` and `ID`. |
 | `nodi.Timers.Set(ctx, name, spec)` | Set a timer with `nodi.TimerSpec{At: timeValue}` or `nodi.TimerSpec{Every: duration}`. |
 | `nodi.Timers.Remove(ctx, name)`, `nodi.Timers.List(ctx)` | Remove a timer or list `nodi.Timer` values with `Name` and `At` or `EveryMS`. |
 | `nodi.Fetch(ctx, url, options)` | `nodi.FetchResponse` and a readable `*nodi.Stream`. Needs `internet`. |

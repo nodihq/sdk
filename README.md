@@ -14,7 +14,7 @@ Start in an empty directory. Keep the plugin files in `echo/` so the zip goes ou
 
 ```sh
 go mod init example.com/echo
-go get github.com/nodihq/sdk@v0.1.0
+go get github.com/nodihq/sdk@v0.2.0
 mkdir echo
 ```
 

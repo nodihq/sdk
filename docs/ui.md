@@ -52,6 +52,17 @@ request `close` on the tab with `event.detail.value`. With `addable`, the fixed 
 bar with the button click in `event.detail.sourceEvent`. Both requests bubble. Handle them to change the children
 and update `value`. The bar leaves the children in place. These controls are independent of window grouping.
 
+The panel displays the select, cascader, date and time pickers above app windows. A picker can
+extend outside the frame, so styles such as `ui-cascader::part(popup)` only apply when the popup
+is local. Keep using the control’s normal properties and events. The SDK opens a local popup if
+the display data exceeds 1 MiB. Labels in a popup show up to 200 characters and preserve the
+underlying values.
+
+For a date or time, type in the field or use its button or Alt+Down. The picker respects `min`,
+`max`, `step` and `required`. Time steps are in seconds. Steps below 60 add a seconds column.
+Use the arrow keys to move, Page Up and Page Down to change months, and Shift with either key
+to change years. Escape cancels.
+
 The cascader's `value` is a path of option values, submitted as JSON. Listen for `change` when a user selects a leaf.
 On `expand`, if `event.detail.loaded` is false, pass `event.detail.path` to `setChildren(path, items)` or `setError(path, message)`.
 Set `fallbackLabel` to show a saved selection while its path is unavailable.

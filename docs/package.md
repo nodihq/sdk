@@ -1,0 +1,174 @@
+# Package and manifest
+
+A plugin is one zip file with windows for the Nodi Control Panel, a backend or both. Use
+[`nodi plugin pack`](commands.md#commands) to check the package.
+A sandboxed backend uses JavaScript or WebAssembly. A [native plugin](native.md) uses a program built with the Go SDK and runs with the rights of the user who runs Nodi.
+
+## Manifest
+
+Put `manifest.json` at the top of the zip. This plugin has a JavaScript backend.
+
+```json
+{
+  "schema": 1,
+  "id": "acme.photos",
+  "name": "Photos",
+  "author": "Acme",
+  "category": "media",
+  "description": "Finds photos on all devices.",
+  "version": "1.2.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "microphone": false,
+    "system_access": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["list", "read"] },
+      { "name": "plugin.acme.tags", "version": 1, "operations": ["find"] }
+    ]
+  },
+  "backend": {
+    "type": "javascript",
+    "main": "backend/main.js",
+    "events": ["start"],
+    "always_running": false,
+    "operations": {
+      "search": {
+        "description": "Finds photos by name",
+        "input": { "type": "object" },
+        "output": { "type": "object" },
+        "effects": false,
+        "two_way": false,
+        "public": true
+      }
+    }
+  }
+}
+```
+
+For a plugin with windows, use a `windows` object like this one.
+
+```json
+{
+  "windows": {
+    "main": {
+      "page": "index.html",
+      "size": { "width": 320, "height": 220 },
+      "minSize": { "width": 240, "height": 180 },
+      "multiple": false,
+      "close": "minimize",
+      "ports": {
+        "time": { "direction": "output", "label": "Time", "type": "time" }
+      }
+    }
+  }
+}
+```
+
+### Top-level fields
+
+Unknown and duplicate fields are refused. Set `backend` to `null` for a plugin without a backend
+and `windows` to `{}` for a plugin without windows. At least one backend or window is required.
+
+- Set `schema` to `1`. It covers the manifest and the SDK. A package with a higher schema is refused with the advice to update Nodi.
+- `id` is 1 to 64 bytes. Use words of lower-case letters, digits and hyphens that start with a letter, joined by dots.
+  Nodi refuses `nodi`, IDs that begin with `nodi.`, and the IDs of its built-in apps.
+- `name` has 1 to 40 characters and `description` 1 to 200. Both are one line without characters that cannot be
+  printed or that change the direction of text. Neither starts nor ends with a space, and a name has no two spaces in
+  a row. A name that matches a built-in app, `Nodi`, `Devices`, `Settings`, `Plugins` or `Notifications` after Unicode NFKC and
+  case folding is refused.
+- If `author` is omitted or set to `""`, Nodi shows `Unknown`. A nonempty author follows the same length, character
+  and spacing rules as `name`. A plugin cannot use `Nodi` after the same normalization. The author is self-reported.
+- `category` is one of `productivity`, `utilities`, `system`, `developer-tools`, `media` or `other`. If omitted or set to
+  `""`, it defaults to `other`.
+- `version` is three numbers from 0 to 999999 without leading zeros, joined by dots. Nodi can install older versions and different packages with the same version.
+- `icon` names a file in the package without `#`. In a native plugin keep it outside `native/`.
+
+### Windows
+
+- A plugin with windows has a `main` type. The launcher opens it. Window and port names have 1 to 64 lowercase
+  letters, digits, underscores or hyphens. Start and end with a letter or digit.
+- `page` names a file in the package without `#`. Keep it outside `native/` in a native plugin.
+- `size` and `minSize` are positive finite widths and heights in CSS pixels. The minimum cannot exceed the size.
+- Set `multiple` to allow more windows of that type with their own `params`.
+- Optional `close` is `"remove"` (the default), `"minimize"` or `"ask"`.
+- Optional `tabs: true` allows grouping windows of the same plugin and type. It requires `multiple: true` and defaults to `false`.
+- Optional `opens` lists the file types a window can receive. It requires `multiple: true` when nonempty. Each of
+  at most 100 entries is `*` (any file) or a lowercase extension without a dot matching `^[a-z0-9_-]{1,32}$`.
+  Both can appear together. Each entry, including `*`, may occur only once in the app. The default is an empty list.
+  See [Opening files](files.md#opening-files) for the startup arguments.
+- Optional `dropped: true` receives files dropped from outside the browser. It requires a nonempty `opens` list and defaults to `false`.
+  Invalid `opens` and `dropped` declarations reject the package.
+- Optional `frame` is `"default"` for the panel title bar, `"borderless"` for an outline without a title bar,
+  or `"none"` for a transparent frame without decoration.
+- Optional `resizable: false` disables edge resizing and `onTop: true` starts above other windows. Their defaults are
+  `true` and `false`, respectively.
+- Use `"ports": {}` for no ports. An output has a `type`. An input has a nonempty `accepts` list of types.
+  Both have a nonblank `label` of at most 100 characters. See [Ports](windows.md#ports).
+
+### Permissions
+
+- `microphone` is an optional boolean and defaults to `false`. All other fields in `permissions` are required.
+- Set `system_access` to `none`, `login` or `always`.
+- `permissions.capabilities` lists what the plugin calls. Its entries must agree with the permissions the user
+  sees. `system.info` and `system.metrics` need `devices`. `system.files` and `system.shell` need `system_access`.
+  See [System capabilities](system.md) for their operations. The other allowed names are `plugin.<id>` for another plugin, shown as `Uses`.
+  Calls to the plugin's own operations need no entry.
+- A capability name has at most 128 characters. Each capability has a positive integer version up to 2^53−1
+  and at least one operation. A plugin can use at most 32 other plugins. Each operation name is one lowercase word
+  of at most 128 bytes. Start with a letter and use letters, digits and hyphens. See [Permissions](permissions.md).
+
+### Backend
+
+- `type` is `javascript`, `wasm` or `native`. A backend also needs `main`, `events`, `always_running` and
+  `operations`. Use empty lists or objects where applicable.
+- For `javascript`, `main` ends in `.js`. For `wasm`, it names the module file. For `native`, it maps supported platforms
+  to commands for the compiled Go backend. See [Native plugins](native.md).
+- The events are `start`, `data`, `devices` and `stop`.
+- Each of at most 64 operations has a nonempty `description`, `input` and `output` schemas, and `effects`,
+  `two_way` and `public` flags. Use self-contained JSON Schema objects (draft 2020-12), at most 16 KiB each.
+  Nodi checks both. Set `effects` for operations that change something and `two_way` for a two-way call.
+  Set `public` to allow other plugins to call the operation. Otherwise it is available to windows and backends of this
+  plugin on any device, and to the admin. See [Backends](backends.md).
+
+## Zip files
+
+**Limits.** The zip has at most 64 MiB, its content 256 MiB, and with a native backend 512 MiB and 1 GiB. It
+has at most 2000 entries, the manifest 256 KiB and a `.wasm` file or WebAssembly backend 32 MiB.
+For a JavaScript backend, all `.js` files together have at most 32 MiB, including window code.
+
+Nodi checks the zip before asking for the admin password. It refuses these entries and archives.
+
+- methods other than stored and deflated, encryption, and entries that are neither a file nor a directory, such as
+  links;
+- a name that is not UTF-8, is absolute, has an empty, `.` or `..` segment, a backslash, a colon, one of `<>"|?*` or
+  a control character, or a segment that ends with a dot or a space;
+- a segment that Windows takes for a device, such as `con`, `nul.txt` or `com1`, more than 100 bytes in a segment or
+  180 in a path;
+- two names that are the same after Unicode NFC and case folding, or a file whose name is also a directory;
+- more bytes than an entry or the limits say. What is counted is what comes out, not what the zip claims.
+
+Nodi leaves out `__MACOSX/` and paths with a dot at the start of any segment.
+These entries still count toward the archive limits. The headers must agree, and the zip cannot contain bytes outside
+its declared entries and file list.
+
+## Introducing your plugin
+
+Put `README.md` at the root of the package. Start with a sentence about what the plugin
+does, a screenshot and a few common tasks. Keep build instructions at the end or in a separate file such as
+`DEVELOPMENT.md`. The admin dialog and Plugins show the same Markdown from the package. No manifest field is needed.
+They omit the introduction if the file is missing or larger than 1 MiB.
+
+- Use `![A saved link](images/links.png)` or `<p align="center"><img src="images/links.png" width="400" alt="A saved link"></p>`.
+  Local paths start at the package root, with or without a leading slash. Query strings and fragments are ignored.
+  Use PNG, JPEG (`.jpg` or `.jpeg`), GIF, WebP, SVG or ICO. Files under `native/` are never served. Paths cannot leave
+  the package. HTTPS images load without a referrer. Other remote images, data URLs and broken images are hidden.
+- HTTP and HTTPS links open in a new tab without a referrer or an opener. Other links, including headings and
+  relative paths, keep just their text.
+- Markdown includes tables and fenced code. The HTML elements allowed are `h1` through `h6`, `p`, `br`, `hr`, `div`,
+  `span`, `strong`, `b`, `em`, `i`, `s`, `del`, `sup`, `sub`, `kbd`, `code`, `pre`, `blockquote`, `ul`, `ol`, `li`, `table`,
+  `thead`, `tbody`, `tr`, `th`, `td`, `a` and `img`. Attributes are limited to `title`, `align`, `start`, `alt`, link
+  `href`, and image `src` and `width`. Scripts, event handlers, inline styles, forms, embedded pages, inline SVG and
+  custom elements are removed before display.

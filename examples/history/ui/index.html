@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Device History</title>
+    <link rel="stylesheet" href="/sdk/app.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="history">
+      <ui-toolbar>
+        <ui-select id="device-select"></ui-select>
+        <ui-segmented id="range-group" slot="end" value="24h" size="small">
+          <option value="24h"></option>
+          <option value="7d"></option>
+        </ui-segmented>
+      </ui-toolbar>
+
+      <ui-banner id="notice-bar" hidden>
+        <span id="notice-text" role="status" aria-live="polite"></span>
+        <ui-button id="notice-retry" slot="actions" size="small" hidden></ui-button>
+      </ui-banner>
+
+      <ui-empty id="state-view" hidden>
+        <span id="state-text" role="status" aria-live="polite"></span>
+        <ui-button id="state-retry" slot="actions" hidden></ui-button>
+      </ui-empty>
+
+      <div id="charts-body" class="charts-body" hidden>
+        <div id="legend" class="legend" hidden>
+          <span class="legend-item">
+            <span class="legend-line" aria-hidden="true"></span>
+            <span id="legend-avg"></span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-line legend-line--peak" aria-hidden="true"></span>
+            <span id="legend-peak"></span>
+          </span>
+        </div>
+      </div>
+
+      <template id="metric-card">
+        <section class="card">
+          <header class="card-header">
+            <h2 class="card-title"></h2>
+            <span class="card-summary"></span>
+          </header>
+          <div class="chart-box">
+            <svg class="chart-svg" viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <span class="chart-top"></span>
+          </div>
+          <div class="chart-axis">
+            <span class="axis-start"></span>
+            <span class="axis-mid"></span>
+            <span class="axis-end"></span>
+          </div>
+        </section>
+      </template>
+    </main>
+    <script type="module" src="/sdk/ui.js"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

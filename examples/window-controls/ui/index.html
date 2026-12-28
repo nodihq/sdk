@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Window Controls</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="example">
+    <ui-titlebar id="titlebar">
+      <ui-button id="pin" slot="actions" icon size="small" variant="text" aria-label="Always on top">
+        <ui-icon name="pin"></ui-icon>
+      </ui-button>
+    </ui-titlebar>
+    <main>
+      <div id="move" class="move" tabindex="0">Drag to move</div>
+      <div class="actions" aria-label="Window frame">
+        <ui-button id="frame-default" data-frame="default">Default</ui-button>
+        <ui-button id="frame-borderless" data-frame="borderless">Borderless</ui-button>
+        <ui-button id="frame-none" data-frame="none">None</ui-button>
+        <ui-button id="menu">Window menu</ui-button>
+      </div>
+      <div class="actions" aria-label="Window state">
+        <ui-button id="minimize">Minimize</ui-button>
+        <ui-button id="maximize">Maximize</ui-button>
+        <ui-button id="restore">Restore</ui-button>
+        <ui-button id="snap-left" data-snap="left">Snap left</ui-button>
+        <ui-button id="snap-right" data-snap="right">Snap right</ui-button>
+        <ui-button id="snap-top-left" data-snap="top-left">Top left</ui-button>
+        <ui-button id="snap-top-right" data-snap="top-right">Top right</ui-button>
+        <ui-button id="snap-bottom-left" data-snap="bottom-left">Bottom left</ui-button>
+        <ui-button id="snap-bottom-right" data-snap="bottom-right">Bottom right</ui-button>
+        <ui-button id="animate">Move in steps</ui-button>
+      </div>
+      <div class="actions" aria-label="Other windows">
+        <ui-button data-open="main">Open another</ui-button>
+        <ui-button data-open="plain">Open frameless</ui-button>
+        <ui-button data-open="fixed">Open fixed</ui-button>
+        <ui-button id="move-other" disabled>Move other window</ui-button>
+      </div>
+      <div class="actions">
+        <ui-button id="close">Close</ui-button>
+        <ui-button id="remove" variant="danger">Remove</ui-button>
+      </div>
+      <ui-banner id="question" variant="caution" hidden>
+        Close this window?
+        <ui-button id="keep" slot="actions" size="small">Keep open</ui-button>
+        <ui-button id="confirm" slot="actions" size="small" variant="danger">Close</ui-button>
+      </ui-banner>
+      <output id="state" aria-label="Window state"></output>
+      <output id="other" aria-label="Other window state"></output>
+      <output id="error" role="status"></output>
+    </main>
+  </div>
+  <div data-edge="n" aria-hidden="true"></div><div data-edge="s" aria-hidden="true"></div>
+  <div data-edge="w" aria-hidden="true"></div><div data-edge="e" aria-hidden="true"></div>
+  <div data-edge="nw" aria-hidden="true"></div><div data-edge="ne" aria-hidden="true"></div>
+  <div data-edge="sw" aria-hidden="true"></div><div data-edge="se" aria-hidden="true"></div>
+</body>
+</html>

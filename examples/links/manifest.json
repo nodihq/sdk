@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "examples.links",
+  "name": "Saved Links",
+  "author": "Example Authors",
+  "category": "productivity",
+  "description": "Saves web links and their titles on all devices.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 460, "height": 420 },
+      "minSize": { "width": 300, "height": 240 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": false,
+    "internet": true,
+    "system_access": "none",
+    "capabilities": []
+  },
+  "backend": {
+    "type": "javascript",
+    "main": "backend/main.js",
+    "events": [],
+    "always_running": false,
+    "operations": {
+      "add": {
+        "description": "Saves a web address and fetches its page title",
+        "input": {
+          "type": "object",
+          "required": ["url"],
+          "additionalProperties": false,
+          "properties": {
+            "url": { "type": "string", "minLength": 1, "maxLength": 2048 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["url", "title", "saved"],
+          "additionalProperties": false,
+          "properties": {
+            "url": { "type": "string", "minLength": 1, "maxLength": 2048 },
+            "title": { "type": "string", "maxLength": 200 },
+            "saved": { "type": "string", "minLength": 1, "maxLength": 40 }
+          }
+        },
+        "effects": true,
+        "two_way": false,
+        "public": false
+      },
+      "remove": {
+        "description": "Removes a saved web address",
+        "input": {
+          "type": "object",
+          "required": ["url"],
+          "additionalProperties": false,
+          "properties": {
+            "url": { "type": "string", "minLength": 1, "maxLength": 2048 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["removed"],
+          "additionalProperties": false,
+          "properties": {
+            "removed": { "type": "boolean" }
+          }
+        },
+        "effects": true,
+        "two_way": false,
+        "public": false
+      }
+    }
+  }
+}

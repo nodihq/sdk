@@ -1,0 +1,144 @@
+# UI components and styles
+
+Link `/sdk/app.css` for theme variables, thin scrollbars, notices and split views. You can also link
+`/sdk/tokens.css`, `/sdk/scrollbars.css`, `/sdk/notices.css` and `/sdk/split.css` separately.
+Importing `/sdk/nodi.js` or `/sdk/ui.js` enables keyboard-only focus rings. Use `var(--focus-ring)` for
+the outline color of your own controls.
+
+## Components
+
+Load `<script type="module" src="/sdk/ui.js"></script>` to register the shared controls for both themes.
+For a single control, import its module, such as `/sdk/ui/button.js`, and link `/sdk/tokens.css`.
+Tag names and attributes may change before 1.0.
+
+| Component | Shortest markup |
+|---|---|
+| Button | `<ui-button variant="primary">Save</ui-button>` (default `type` is `button`. `icon` with `aria-label` for icon buttons. `href` for links). Use `aria-disabled="true"` to block activation while keeping focus. |
+| Menu button | `<ui-menu-button>More<ui-menu-item value="rename">Rename…</ui-menu-item></ui-menu-button>` (after `connect()`, listen for `click` on the item. Use `<ui-divider>` between groups.) |
+| Input | `<ui-input type="search" placeholder="Filter"></ui-input>` (`size="large"` for 36 px). The inner input receives `autocapitalize` and `autocorrect`. For `type="date"` and `type="time"`, use native strings such as `2026-12-28` and `03:00` for `value`, `min` and `max`. |
+| Multiline input | `<ui-textarea rows="4" value="Notes" aria-label="Notes"></ui-textarea>` (put initial text in `value` and use `area.value` for edits) |
+| Select | `<ui-select value="a"><option value="a">One</option></ui-select>` |
+| Cascading select | `<ui-cascader aria-label="Topic" placeholder="Choose a topic"></ui-cascader>` (set `options` to an array of `{ value, label, icon?, detail?, disabled?, expandable?, children? }` entries) |
+| Slider | `<ui-slider min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></ui-slider>` (read `valueAsNumber` on `input` while dragging or `change` on release. Optional `buffered` uses the same units as `value`.) |
+| Switch | `<ui-switch checked>System access</ui-switch>` |
+| Checkbox | `<ui-checkbox>Delete data</ui-checkbox>` |
+| Segmented control | `<ui-segmented value="left"><option value="left">Left</option><option value="right">Right</option></ui-segmented>` (call `focusOption(value, options)` to focus an enabled option without selecting it) |
+| Toolbar | `<ui-toolbar><ui-select>…</ui-select><ui-button slot="end">Clear</ui-button></ui-toolbar>` (`variant="subtle"` for grey bar) |
+| Split view | `<ui-split width="180"><nav slot="sidebar">…</nav><main>…</main></ui-split>` |
+| Tabs | `<ui-tabs aria-label="Files" value="a" addable><ui-tab value="a" closable>Notes</ui-tab><ui-tab value="b">Todo</ui-tab></ui-tabs>` |
+| Sidebar nav | `<ui-nav aria-label="Sections" value="a"><ui-nav-item value="a">General</ui-nav-item></ui-nav>` |
+| Group card | `<ui-group heading="General">…</ui-group>` |
+| Setting row | `<ui-setting label="Theme" description="Follow system"><ui-segmented>…</ui-segmented></ui-setting>` |
+| Form field | `<ui-field label="Name" hint="Shown in list" error=""><ui-input></ui-input></ui-field>` |
+| Dialog | `<ui-dialog heading="Rename">…<ui-button slot="actions">Cancel</ui-button></ui-dialog>` (call `showModal()` to open and wire Cancel to `close()`) |
+| Divider | `<ui-divider></ui-divider>` |
+| Status bar | `<ui-statusbar><span>3 items</span><span slot="end">Ready</span></ui-statusbar>` |
+| List and item | `<ui-list><ui-list-item interactive selected>file.txt<span slot="end">12 KB</span></ui-list-item></ui-list>` (`compact` on `ui-list`. Check `event.target === item` to tell row clicks from `slot="end"` controls) |
+| Tree | `<ui-tree aria-label="Topics"></ui-tree>` (give its parent a height. Call `setChildren(null, items)` with `{ id, text, icon?, expandable?, detail? }` entries and unique string IDs. The optional `detail` string shows a size or count at the right edge.) |
+| Badge | `<ui-badge variant="positive">Ready</ui-badge>` (`accent`, `caution`, `danger`) |
+| Status dot | `<ui-status variant="positive">Direct</ui-status>` (`caution`, `danger` or omit for neutral) |
+| Progress | `<ui-progress value="60"></ui-progress>` (`max` defaults to `100`, unlike native `<progress>` where it is `1`. Omit `value` for indeterminate) |
+| Empty state | `<ui-empty>No items yet.<ui-button slot="actions">Add</ui-button></ui-empty>` |
+| Banner | `<ui-banner variant="caution">Offline.<ui-button slot="actions" size="small">Retry</ui-button></ui-banner>` (`danger`) |
+| Title bar | `<ui-titlebar label="Document"><ui-button slot="actions">Share</ui-button></ui-titlebar>` with its `window` property set to a Nodi window handle |
+| Key-value facts | `<ui-facts><ui-fact label="Host" mono>laptop</ui-fact></ui-facts>` |
+| Icon | `<ui-icon name="refresh-cw"></ui-icon>` (`size` in positive integer pixels, default `16`). Decorative unless `aria-label` is set. |
+
+`ui-tabs.value` selects the child with that value. Give each tab a unique value. Click or use Left, Right, Home
+and End to switch tabs. The list has one Tab stop and scrolls to the selection. When tabs overflow, vertical wheel
+scrolling moves the list horizontally and a floating thumb appears on hover, scroll or keyboard focus. A user selection fires
+`change` on the bar. Setting `value` directly is silent. With `closable`, the close button, Delete and middle-click
+request `close` on the tab with `event.detail.value`. With `addable`, the fixed plus button requests `add` on the
+bar with the button click in `event.detail.sourceEvent`. Both requests bubble. Handle them to change the children
+and update `value`. The bar leaves the children in place. These controls are independent of window grouping.
+
+The cascader's `value` is a path of option values, submitted as JSON. Listen for `change` when a user selects a leaf.
+On `expand`, if `event.detail.loaded` is false, pass `event.detail.path` to `setChildren(path, items)` or `setError(path, message)`.
+Set `fallbackLabel` to show a saved selection while its path is unavailable.
+
+On tree `expand`, if `event.detail.loaded` is false, call `setChildren(event.detail.id, items)` or `setError(id, message)`.
+Use `open` to act on a leaf, `change` to read `tree.value`, `menu` for context actions and `await tree.edit(id)` to rename.
+
+For a dialog form, link the submit button in `slot="actions"` to the form with `form="your-form-id"`.
+Handle `submit`, call `preventDefault()` and close the dialog on success. `method="dialog"` is unsupported.
+
+Form controls wrap native HTML elements (`button`, `input`, `select`, `progress`) and work in forms with `FormData`,
+`reset()`, `<fieldset disabled>` and `<label>`. Controls inside grey surfaces (`ui-group`, `ui-banner`,
+`ui-toolbar[variant="subtle"]`) automatically switch to `--surface`. For an icon that is not included, place your own `<svg>` directly inside
+`<ui-button>` or other components. For icon-only buttons, put `aria-label` on `<ui-button icon aria-label="…">` rather
+than on the inner `<ui-icon>`. To customize appearance, override the design variables from `/sdk/tokens.css`, style
+layout tags directly with normal CSS, or target exposed `::part(…)` selectors (such as `::part(control)`).
+
+Two form details differ from plain HTML elements: when a form has several `<ui-button type="submit">` buttons, read
+their `name` and `value` from `FormData` rather than `event.submitter`, which is `null`. When a form uses
+`<ui-button type="submit">` and should submit on Enter, use `<ui-input>` inside the form instead of mixing native
+`<input>` elements.
+
+Import individual controls from `/sdk/ui/<name>.js`. For example, `/sdk/ui/icon.js` loads the icon data.
+The [Window Controls example](../examples/window-controls/README.md) uses a custom title bar.
+
+## Styles
+
+The panel sets the theme. These CSS variables follow it.
+
+| Use | Variables |
+|---|---|
+| Backgrounds | `--surface`, `--surface-subtle`, `--surface-hover`, `--surface-active`, `--border` |
+| Text | `--text`, `--text-secondary`, `--font`, `--font-mono`, `--text-s` (12 px), `--text-m` (13 px), `--text-l` (15 px), `--text-xl` (20 px) |
+| Color | `--accent`, `--on-accent`, `--danger`, `--positive`, `--caution`, `--focus`, `--focus-ring` |
+| Scrollbars | `--scrollbar-thumb`, `--scrollbar-thumb-hover`, `--scrollbar-thumb-active` |
+| Shadows | `--shadow-window`, `--shadow-window-selected`, `--shadow-menu` |
+| Corners | `--radius-s` (6 px), `--radius-m` (10 px), `--radius-l` (14 px) |
+| Spacing | `--space-1` through `--space-6` (4, 8, 12, 16, 24, 32 px) |
+| Motion | `--motion-fast` (120 ms), `--motion` (180 ms), `--ease`. Both durations are zero with reduced motion. |
+
+## Split views
+
+Import `createSplit` from `/sdk/split.js` and link `/sdk/app.css`. Give the container two children,
+a sidebar with an ID and a content pane. Put the sidebar's scrolling list inside it to leave room for the
+separator. Call `createSplit(container, { defaultWidth, width, onChange })` with widths in CSS pixels.
+The sidebar keeps its width down to 140 px, leaving at least 200 px for the content when possible.
+Resizing the window never changes the saved width. Drag the separator, press Escape to cancel, or double-click
+to restore the default. Left and Right move it by 16 px, Home and End take it to the limits.
+`onChange(width)` runs once at the end of an adjustment. Apps and plugins can save the width with `nodi.data`,
+pass changes from other windows to the returned object's `setWidth(width)`, and call `dispose()` when done.
+
+## Notices
+
+Include `/sdk/app.css` for their appearance. Call `nodi.notices.attach(content, restoreFocus?)` once with an element
+in the page to make space for a stack above or below it. Without an attachment the stack floats at the window edge.
+Settings moves the stack while keeping its buttons and their focus. Notices stack in the order they were shown.
+
+Give `nodi.notices.show` a `kind` of `done`, `error`, `question` or `progress`, and a nonempty `text` summary.
+Optional `detail` and `note` add lines. `items` is an array of `{ name, reason? }`, with `monoItems` for paths shown
+in a fixed-width font. `progress` is a fraction from 0 to 1, or `null` for indeterminate progress.
+Actions are `{ label, run, variant?, disabled?, title? }`, with `primary` and `danger` variants.
+`run(event)` runs during the button's click event. `update` changes the given fields. Pass `undefined` to clear an optional field.
+
+A `done` notice closes after five seconds of visible time. The line at its lower edge shows the remaining time, except
+with reduced motion. Hover, focus inside the notice, minimizing the window or switching browser tabs pauses the timer.
+`error`, `question` and `progress` stay until closed. `done` and `error` include `Dismiss`.
+Questions and errors are announced immediately. Progress announces its opening text without repeating progress updates.
+If the notice has focus when it closes, the SDK calls `restoreFocus()` or focuses the attached element.
+Use `hasFocus()` on a handle to check whether focus is inside the notice, and `focus(label)` to focus an action.
+`onClose()`, when supplied, also runs on dismissal and expiry.
+
+If a button starts a device call, invoke it directly from the action's click callback so the
+[usual checks](windows.md#user-actions) apply.
+
+## Notifications
+
+The panel records `done`, `error` and `question` notices. A `progress` notice stays in the window. Use a single nonempty line of 1 to 200 code points
+without control characters for the summary. The panel uses the plugin's name and icon. An open window
+adds a history entry even behind other windows or in a background browser tab. A minimized window
+or an inactive tab in a group also shows a desktop notice. Opening it selects the window.
+
+Desktop notices never take focus. The user can reach them with Tab. A `done` notice lasts five seconds of visible time. Hover, focus
+inside or a hidden browser tab pauses the timer. Errors and questions stay until dismissed
+or until the window opens. History keeps the latest 200 entries per browser. Opening the window or
+dismissing a notice marks it read. Opening Notifications marks all read.
+
+If permitted, the browser shows a notification when the panel is in the background or lacks focus.
+Newer notices for the same window replace older ones. Clicking one opens the panel and focuses the
+window if it still exists. Opening or removing the window closes the pending browser notification.
+Plugins cannot read the browser notification permission.

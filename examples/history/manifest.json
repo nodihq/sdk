@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "examples.history",
+  "name": "Device History",
+  "author": "Example Authors",
+  "category": "system",
+  "description": "Shows processor, memory and disk usage of each device over the last 7 days.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 440, "height": 540 },
+      "minSize": { "width": 300, "height": 260 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "system_access": "none",
+    "capabilities": [
+      { "name": "system.metrics", "version": 1, "operations": ["read"] }
+    ]
+  },
+  "backend": {
+    "type": "wasm",
+    "main": "main.wasm",
+    "events": ["start"],
+    "always_running": false,
+    "operations": {
+      "history": {
+        "description": "Lists the processor, memory and disk usage recorded on this device",
+        "input": {
+          "type": "object",
+          "required": ["from", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": "string", "minLength": 1, "maxLength": 64, "format": "date-time" },
+            "to": { "type": "string", "minLength": 1, "maxLength": 64, "format": "date-time" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["points", "step"],
+          "additionalProperties": false,
+          "$defs": {
+            "stat": {
+              "type": "object",
+              "required": ["avg", "max"],
+              "additionalProperties": false,
+              "properties": {
+                "avg": { "type": "number", "minimum": 0, "maximum": 100 },
+                "max": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            }
+          },
+          "properties": {
+            "points": {
+              "type": "array",
+              "maxItems": 120,
+              "items": {
+                "type": "object",
+                "required": ["t"],
+                "additionalProperties": false,
+                "properties": {
+                  "t": { "type": "string", "minLength": 1, "maxLength": 40 },
+                  "cpu": { "$ref": "#/$defs/stat" },
+                  "memory": { "$ref": "#/$defs/stat" },
+                  "disk": { "$ref": "#/$defs/stat" }
+                }
+              }
+            },
+            "step": { "type": "number", "minimum": 300 }
+          }
+        },
+        "effects": false,
+        "two_way": false,
+        "public": false
+      }
+    }
+  }
+}

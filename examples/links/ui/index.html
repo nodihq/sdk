@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saved Links</title>
+    <link rel="stylesheet" href="/sdk/app.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="links-app">
+      <ui-toolbar class="composer">
+        <form id="add-form" class="add-form" novalidate>
+          <ui-input
+            id="url-input"
+            class="url-input"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            dir="ltr"
+          ></ui-input>
+          <ui-button id="add-btn" type="submit" variant="primary"></ui-button>
+        </form>
+        <p id="status-line" class="status-line" role="status" aria-live="polite" hidden></p>
+      </ui-toolbar>
+
+      <ui-empty id="empty-state" hidden>
+        <p id="empty-text" role="status" aria-live="polite"></p>
+      </ui-empty>
+
+      <ul id="links-list" class="links-list" hidden></ul>
+    </main>
+    <script type="module" src="/sdk/ui.js"></script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

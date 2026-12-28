@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "examples.window-controls",
+  "name": "Window Controls",
+  "author": "Example Authors",
+  "category": "developer-tools",
+  "description": "Demonstrates the Nodi window controls and custom title bar.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 520, "height": 378 },
+      "minSize": { "width": 320, "height": 235 },
+      "multiple": true,
+      "tabs": true,
+      "frame": "borderless",
+      "close": "ask",
+      "ports": { "title": { "direction": "output", "label": "Window title", "type": "text" } }
+    },
+    "plain": {
+      "page": "ui/index.html",
+      "size": { "width": 450, "height": 350 },
+      "minSize": { "width": 320, "height": 235 },
+      "multiple": true,
+      "frame": "none",
+      "onTop": true,
+      "ports": {}
+    },
+    "fixed": {
+      "page": "ui/index.html",
+      "size": { "width": 450, "height": 350 },
+      "minSize": { "width": 320, "height": 235 },
+      "multiple": true,
+      "frame": "default",
+      "resizable": false,
+      "ports": {}
+    }
+  },
+  "permissions": { "devices": false, "internet": false, "system_access": "none", "capabilities": [] },
+  "backend": null
+}

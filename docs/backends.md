@@ -137,27 +137,53 @@ Nodi uses these error codes. `bad_request`, `denied`, `not_found`, `invalid_inpu
 
 ## Internet access
 
-`fetch` takes `http` and `https` addresses. Response headers have at most 64 KiB. Nodi makes the request. The body is a stream in both directions. Each plugin has at most 8 fetches running at the same time, from the request until its response body
-ends. More wait in order. If the request has no `User-Agent` header (names are case-insensitive), Nodi sends
-`User-Agent: nodi`. A `User-Agent` the plugin sets is used instead. Nodi checks the address of every connection after the name was
-resolved, right before it connects. So redirects, names that point to a local address and every way of writing an
-address are covered. These are refused with `denied`:
+Both `fetch` and WebSockets use the [permissions](permissions.md) of the backend. Use an address with
+a host and no user information. Nodi connects directly, ignoring proxy settings. It checks the actual
+destination after name resolution, just before connecting. Each redirect gets a fresh check.
+A destination without the corresponding permission gives `denied`.
 
-- Every address of this device itself.
-- IPv4 ranges include 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16 with 169.254.169.254 of cloud servers, 172.16.0.0/12,
-  192.0.0.0/24, 192.168.0.0/16, 224.0.0.0/4 and 240.0.0.0/4.
-- IPv6 addresses outside of 2000::/3, and in it 2001::/32 and 2002::/16. Mapped addresses and those in 64:ff9b::/96 are judged
-  by the IPv4 address in them instead.
-- IPv6 addresses in the network of an interface of this device, by the prefix of the interface but at least by its first 64 bits.
-  Printers and cameras at home have public IPv6 addresses too. The interfaces are read for every connection.
+- `local_network` covers IPv4 ranges 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10 and
+  127.0.0.0/8, and IPv6 ranges ::1, fc00::/7 and fe80::/10. It also covers this device's own addresses
+  and public IPv6 addresses on its local networks. Nodi reads the interfaces at each connection and uses
+  the shorter of the interface prefix and /64. A printer at home can have a public IPv6 address.
+- Neither permission allows 0.0.0.0/8, 169.254.0.0/16, 192.0.0.0/24, 224.0.0.0/4 or 240.0.0.0/4.
+  Nodi also blocks the cloud metadata addresses 100.100.100.200, fd00:ec2::254 and fd20:ce::254
+  even with `local_network`. Nonlocal IPv6 addresses must be in 2000::/3 and outside 2001::/32
+  and 2002::/16.
+- `internet` covers the remaining addresses, including 198.18.0.0/15, which some proxies return
+  for public host names. For IPv4-mapped addresses and 64:ff9b::/96, the embedded IPv4 address decides.
 
-198.18.0.0/15 is allowed, because proxies that take all traffic of a computer answer names with it. The proxy settings
-of the environment are not used: a proxy would resolve the names itself, and nothing could be checked.
+For a local device with a self-signed certificate you can set `insecure: true` (`Insecure: true` in Go).
+This skips certificate verification. Use it only when you trust the network. The request then needs
+`local_network` and cannot reach the internet, even on a redirect or with `internet`.
 
-Use an address with a host and no user information. Nodi follows up to 10 redirects. It drops
-`Authorization` and `Cookie` on a change of host or a downgrade from HTTPS to HTTP. Nodi sets
-`Host`, `Content-Length`, `Transfer-Encoding`, `Connection`, `Proxy-Connection`, `Keep-Alive`,
-`Upgrade`, `Trailer` and `TE`. Supplying any of these gives `bad_request`.
+Nodi sends `User-Agent: nodi` unless you set the header yourself. It sets `Host`, `Content-Length`,
+`Transfer-Encoding`, `Connection`, `Proxy-Connection`, `Keep-Alive`, `Upgrade`, `Trailer` and `TE`.
+Supplying any of these gives `bad_request`.
 
-The browser opens links from `nodi.openLink`. It may reach local addresses that `fetch` refuses,
-except the control panel's own address.
+### HTTP
+
+`fetch` takes `http` and `https` addresses. The request and response bodies are streams.
+Response headers have at most 64 KiB. Each plugin has eight places, held until the response body
+ends. More requests wait in order. Nodi follows up to ten redirects. It drops `Authorization` and
+`Cookie` on a change of host or a downgrade from HTTPS to HTTP.
+
+`nodi.openLink` still requires `internet` and opens links in the browser. Its rules are separate.
+
+### WebSockets
+
+Use `ws` or `wss`. You can set `Origin` and offer subprotocols. Leave `Sec-WebSocket-*` headers to Nodi.
+Nodi follows no redirects. The handshake times out after 30 seconds with `timeout`. An HTTP refusal gives
+`failed` with the status code. See [JavaScript](javascript.md#websockets) and [Go](go.md#websockets).
+
+A plugin can have 32 connections, including handshakes. They count toward the 64 ordinary requests
+and leave all eight HTTP places free. An extra connection gets `busy` immediately. An open connection
+keeps the backend running. Each text or binary message can have up to 8 MiB, including in the sending
+direction. A larger message gives `too_large` and disconnects.
+
+Nodi sends a ping every 30 seconds. After 75 seconds without a reply or other traffic it reports a lost
+connection. Waiting for the plugin to read does not count. If the peer closes normally you can read its
+code and reason. A lost connection gives `failed`. Your plugin decides when to reconnect.
+Closing waits up to five seconds for a reply. Canceling the call or context disconnects immediately.
+A connection opened for a call ends with the call. For a connection that outlives a call, use
+`nodi.background` in JavaScript or `context.Background()` in Go.

@@ -37,7 +37,8 @@ A `*nodi.Error` has `Code` and `Message`.
 | `nodi.Notices.Show(ctx, nodi.Notice{Kind: "done", Text: "Backup complete"})` | Post a [notification](backends.md#notifications). Returns an error on failure. Optional fields are `Window`, `Params`, `Key` and `ID`. |
 | `nodi.Timers.Set(ctx, name, spec)` | Set a timer with `nodi.TimerSpec{At: timeValue}` or `nodi.TimerSpec{Every: duration}`. |
 | `nodi.Timers.Remove(ctx, name)`, `nodi.Timers.List(ctx)` | Remove a timer or list `nodi.Timer` values with `Name` and `At` or `EveryMS`. |
-| `nodi.Fetch(ctx, url, options)` | `nodi.FetchResponse` and a readable `*nodi.Stream`. Needs `internet`. |
+| `nodi.Fetch(ctx, url, options)` | `nodi.FetchResponse` and a readable `*nodi.Stream`. Needs `internet` or `local_network`. |
+| `nodi.OpenWebSocket(ctx, url, options)` | A [`*nodi.WebSocket`](#websockets). Needs `internet` or `local_network`. |
 | `nodi.Hash(ctx, algorithm, src)` | Digest bytes from an `io.Reader`. Use `sha256`, `sha1` or `md5`. A nil reader is empty input. |
 | `nodi.Log(ctx, level, text)` | Log a line even after cancellation. |
 | `nodi.Sleep(ctx, ms)` | Wait for Nodi to wake the backend. |
@@ -48,7 +49,7 @@ Use `nodi.DeviceCall` with `Device`, `Capability`, `Version`, `Operation`, `Reso
 and `Close`. For an open device call, `Close` ends the sending side. Cancel the context to stop the call.
 For a file writer, `Close` waits for the result of the write.
 
-For `nodi.FetchOptions`, set `Method` (default GET), `Headers` and `Body` (an `io.Reader`).
+For `nodi.FetchOptions`, set `Method` (default GET), `Headers`, `Body` (an `io.Reader`) and `Insecure`.
 The response has `URL`, `Status` and `Headers`. Both use `nodi.Headers`, ordered pairs with repeated names.
 If the response arrives before the body ends, `Fetch` returns it and stops sending the body.
 
@@ -58,6 +59,50 @@ Go backends can use `nodi.Files.ReadRange(ctx, device, path, offset, length)` wi
 It returns `(*Stream, uint64, error)` with the whole size. Use length `-1` to read through the end.
 Offset and nonnegative length each range from 0 through 2^53−1. A zero length requests only the size.
 `nodi.Files.Read(ctx, device, path)` still reads the whole file.
+
+## WebSockets
+
+`nodi.OpenWebSocket(ctx, url, nodi.WebSocketOptions{...})` accepts `Headers` (`nodi.Headers`),
+`Protocols` (`[]string`) and `Insecure`. All are optional. For both `Fetch` and `OpenWebSocket`,
+`Insecure: true` skips certificate checks and allows only local addresses.
+See [Internet access](backends.md#internet-access).
+
+- `ws.Protocol()` returns the selected subprotocol or `""`.
+- `ws.Write(kind, data)` sends one `[]byte` message. Use `nodi.TextMessage` or `nodi.BinaryMessage`.
+- `kind, data, err := ws.Read()` receives one complete message, including an empty one.
+  `kind` is a `nodi.MessageType`. After a normal close `err` is `io.EOF`. Read `ws.CloseCode()`
+  (1005 if omitted) and `ws.CloseReason()` then.
+- `ws.Close(code, reason)` closes both directions. Use `ws.Close(1000, "")` for a normal close.
+
+Retry after three seconds if opening fails or the connection drops. Stop on a normal close,
+cancellation, `denied` or `bad_request`. Use `context.Background()` for a listener that runs
+independently of any one call.
+
+```go
+func listen(ctx context.Context, receive func(nodi.MessageType, []byte)) error {
+    for {
+        ws, err := nodi.OpenWebSocket(ctx, "wss://homeassistant.local/events", nodi.WebSocketOptions{})
+        for err == nil {
+            var kind nodi.MessageType
+            var data []byte
+            kind, data, err = ws.Read()
+            if err == nil {
+                receive(kind, data)
+            }
+        }
+        if err == io.EOF {
+            return nil
+        }
+        var e *nodi.Error
+        if !errors.As(err, &e) || e.Code == "denied" || e.Code == "bad_request" || e.Code == "canceled" {
+            return err
+        }
+        if err := nodi.Sleep(ctx, 3000); err != nil {
+            return err
+        }
+    }
+}
+```
 
 ## WebAssembly
 

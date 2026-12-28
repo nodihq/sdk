@@ -168,6 +168,8 @@ type FetchOptions struct {
 	Method string
 	// Headers are sent in order.
 	Headers Headers
+	// Insecure skips certificate verification and only allows local addresses.
+	Insecure bool
 	// Body is sent while waiting for the response headers. If a response
 	// arrives before Body ends, Fetch returns it and stops sending Body.
 	Body io.Reader
@@ -205,6 +207,9 @@ func upload(ctx context.Context, method string, params any, body io.Reader, out 
 func Fetch(ctx context.Context, url string, opt FetchOptions) (FetchResponse, *Stream, error) {
 	var response FetchResponse
 	params := map[string]any{"url": url}
+	if opt.Insecure {
+		params["insecure"] = true
+	}
 	if opt.Method != "" {
 		params["method"] = opt.Method
 	}

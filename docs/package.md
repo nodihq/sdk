@@ -22,6 +22,7 @@ Put `manifest.json` at the top of the zip. This plugin has a JavaScript backend.
   "permissions": {
     "devices": true,
     "internet": false,
+    "local_network": false,
     "microphone": false,
     "system_access": "login",
     "capabilities": [
@@ -110,7 +111,7 @@ and `windows` to `{}` for a plugin without windows. At least one backend or wind
 
 ### Permissions
 
-- `microphone` is an optional boolean and defaults to `false`. All other fields in `permissions` are required.
+- `local_network` and `microphone` are optional booleans and default to `false`. All other fields in `permissions` are required.
 - Set `system_access` to `none`, `login` or `always`.
 - `permissions.capabilities` lists what the plugin calls. Its entries must agree with the permissions the user
   sees. `system.info` and `system.metrics` need `devices`. `system.files` and `system.shell` need `system_access`.

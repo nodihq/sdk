@@ -92,17 +92,54 @@ storage. A failed request rejects with a code and message.
 | `await nodi.notices.show({ kind, text, window?, params?, key?, id? }, call)` | Post a [notification](backends.md#notifications). Resolves to `undefined`. |
 | `nodi.timers.set(name, { at }, call)`, `nodi.timers.set(name, { every }, call)` | Set a timer. Use a UTC time or a `Date` for `at` and milliseconds for `every`. |
 | `nodi.timers.remove(name, call)`, `nodi.timers.list(call)` | Remove a timer or list timers with `name` and `at` or `every_ms`. |
-| `nodi.fetch(url, options?, call)` | Response with `url`, `status`, `headers`, `read()` and `close()`. Needs `internet`. |
+| `nodi.fetch(url, options?, call)` | Response with `url`, `status`, `headers`, `read()` and `close()`. Needs `internet` or `local_network`. |
+| `nodi.websocket(url, options?, call)` | A [WebSocket](#websockets) for sending and receiving messages. Needs `internet` or `local_network`. |
 | `nodi.hash(algorithm, bytes, call)` | Digest as a `Uint8Array`. Use `sha256`, `sha1` or `md5` and a `Uint8Array` or `ArrayBuffer`. |
 | `nodi.log(level, text, call?)` | Write a log line. |
 
-For `fetch`, use `method`, `headers` and `body`. Headers can be an object or an array of `[name, value]`
+For `fetch`, use `method`, `headers`, `body` and `insecure`. Headers can be an object or an array of `[name, value]`
 pairs. The response uses pairs and preserves repeated names. Send a string, bytes or a reader as the body.
 Read chunks until `read()` returns `null`. Close the response when done.
 
 Use `call.signal` for cancellation. The backend SDK accepts a signal with `aborted`, `addEventListener` and
 `removeEventListener`. An already aborted signal gives `canceled`.
 An omitted input to `nodi.devices.call` or `nodi.devices.open` defaults to `{}`.
+
+## WebSockets
+
+`const ws = await nodi.websocket(url, { headers, protocols, insecure }, call)` opens a connection.
+All options are optional. Supply headers as for `fetch` and `protocols` as an array of strings.
+`ws.protocol` is the chosen subprotocol or `""`. For either network method, `insecure: true` skips
+certificate checks and restricts the request to local addresses. See [Internet access](backends.md#internet-access).
+
+- `await ws.write(value)` sends a string as text or a `Uint8Array` as binary.
+- `await ws.read()` returns a whole message of the same types, including empty messages.
+  After a normal close it returns `null`. Read `ws.code` (1005 if omitted) and `ws.reason` then.
+- `await ws.close(code, reason)` defaults to 1000 and an empty string. Further reads return `null`.
+
+Retry after three seconds if opening fails or the connection drops. Stop on a normal close,
+cancellation, `denied` or `bad_request`. Pass your own function to handle each message.
+
+```js
+async function listen(onMessage) {
+    for (;;) {
+        let ws;
+        try {
+            ws = await nodi.websocket("wss://homeassistant.local/events", nodi.background);
+            for (;;) {
+                const message = await ws.read();
+                if (message === null) return;
+                onMessage(message);
+            }
+        } catch (e) {
+            if (e.name !== "NodiError" || ["denied", "bad_request", "canceled"].includes(e.code)) throw e;
+        } finally {
+            await ws?.close();
+        }
+        await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+}
+```
 
 ## Files
 

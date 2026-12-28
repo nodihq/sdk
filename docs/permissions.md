@@ -3,13 +3,21 @@
 | Permission | What the user reads | What it allows |
 |---|---|---|
 | `devices` | Read device information | the list of devices, `system.info`, `system.metrics` |
-| `internet` | Use the internet | `fetch`, see [Internet access](backends.md#internet-access) |
+| `internet` | Use the internet | `fetch` and WebSockets to the internet, see [Internet access](backends.md#internet-access) |
+| `local-network`, from `"local_network": true` | Use the local network of every device where the plugin runs: routers, printers and other devices there, and services on the device itself | `fetch` and WebSockets to local addresses |
 | `microphone` | Use the microphone in the browser | `nodi.microphone.open()` after a press in a window, see [Microphone](windows.md#microphone) |
 | `system-access`, from `"system_access": "login"` | Use system access while the admin is logged in: files, terminals and commands on devices where it is on | `system.files` and `system.shell`, on devices where system access is on, as long as the admin is logged in on the device where the plugin runs |
 | `system-access-always`, from `"always"` | Use files, terminals and commands on all devices where System access is on, without an admin login | `system.files` and `system.shell` from any member device to any member device with System access on, under the call rules below |
 
 What a plugin computes, shows and stores needs no permission. There are no permissions for single
 operations or websites. The device where the plugin runs checks the operations in the manifest. The user approves the permissions above.
+
+Nodi installs a plugin on all your devices. With `local_network` it can contact devices on each one's
+local network and services on that device itself, including services listening only on loopback.
+Routers and printers often trust everyone on the same network. This is why `internet` and
+`local_network` are separate. Declare either or both. Neither requires System access or an admin
+login to make connections. Installation still asks for the admin password. Native plugins still
+need System access to run.
 
 ## Calls
 

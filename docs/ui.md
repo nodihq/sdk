@@ -77,6 +77,10 @@ their `name` and `value` from `FormData` rather than `event.submitter`, which is
 Import individual controls from `/sdk/ui/<name>.js`. For example, `/sdk/ui/icon.js` loads the icon data.
 The [Window Controls example](../examples/window-controls/README.md) uses a custom title bar.
 
+To put an icon after an option in `ui-segmented`, add it alongside the options with a slot named
+`after-` followed by the option value. For example, `<ui-icon slot="after-right" name="circle-alert" aria-label="Needs attention"></ui-icon>`
+becomes part of the label for `right`. Clicking it selects the option. Use a non-interactive element.
+
 ## Styles
 
 The panel sets the theme. These CSS variables follow it.

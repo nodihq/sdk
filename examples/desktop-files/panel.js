@@ -74,7 +74,7 @@ export default function (panel) {
       accepts: ['files/entries'],
       onOver: () => ({ copy: 'Copy to this folder' }),
       async onDrop({ value, from }) {
-        if (from.app !== 'files' || !from.files) return;
+        if (!from.files) return;
         try {
           const { device, paths } = value;
           const copy = await panel.devices.copy({ from: { device, paths }, to });

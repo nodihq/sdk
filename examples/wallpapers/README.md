@@ -7,4 +7,4 @@ nodi plugin install wallpapers.zip
 
 Refresh the panel and choose a landscape under **Settings → Wallpapers**.
 The browser remembers the image across reloads. Click **Use Nodi wallpaper** to
-restore your previous background, or pick a built-in one under **Appearance**.
+restore your previous background, or choose or upload a wallpaper under **Appearance**.

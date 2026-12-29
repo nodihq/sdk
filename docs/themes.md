@@ -1,7 +1,7 @@
 # Themes
 
-A theme changes the colors, typography, spacing, borders, shadows, title bar layout, icons, cursors
-and fonts of the Nodi Control Panel and all apps that use the shared styles. Themes require no
+A theme changes the colors, typography, spacing, borders, shadows, title bar layout, icons, cursors,
+fonts and wallpaper of the Nodi Control Panel and all apps that use the shared styles. Themes require no
 permissions.
 
 ## A minimal theme
@@ -90,8 +90,8 @@ Every theme requires:
 - `mode`: `"light"` or `"dark"`. Users pick light themes in the **Light theme** slot and dark
   themes in the **Dark theme** slot, so a package can provide a matching pair (or several variants).
 
-Every other field (`values`, `icons`, `apps`, `cursors`, `fonts`) is optional. Any token omitted
-from `values` keeps Nodi's default.
+Every other field (`values`, `icons`, `apps`, `cursors`, `fonts`, `wallpaper`) is optional. Any token
+omitted from `values` keeps Nodi's default.
 
 Many component tokens derive from base tokens through `var()` references. For example, changing
 `accent` automatically updates primary buttons, selected rows, focus indicators, switches, sliders,
@@ -163,19 +163,19 @@ cannot load external URLs or inject CSS rules:
   string exceeds 4096 UTF-8 bytes or fails the browser's `CSS.supports()` check is ignored and falls
   back to Nodi's default, with a warning in the browser console.
 
-## Icons, apps, cursors and fonts
+## Icons, apps, cursors, fonts and wallpaper
 
 Every asset path starts at the package root without a leading slash, must exist as a regular file in
 the zip, cannot contain `#`, and must stay outside `native/`.
 
-Here is a complete manifest using all four asset fields:
+Here is a complete manifest using all five asset fields:
 
 ```json
 {
   "schema": 1,
   "id": "example.paper-assets",
   "name": "Paper Assets",
-  "description": "Theme with custom interface icons, app icons, cursors and fonts.",
+  "description": "Theme with custom interface icons, app icons, cursors, fonts and wallpaper.",
   "version": "1.0.0",
   "icon": "icon.svg",
   "windows": {},
@@ -212,7 +212,11 @@ Here is a complete manifest using all four asset fields:
           "weight": "400 700",
           "style": "normal"
         }
-      ]
+      ],
+      "wallpaper": {
+        "image": "wallpapers/day.webp",
+        "fit": "fill"
+      }
     }
   }
 }
@@ -281,6 +285,21 @@ After declaring a font face in `fonts`, reference its `family` name in `values.f
 `values["font-mono"]` or `values["titlebar-font"]`. Fonts from both the selected light theme and the
 selected dark theme are loaded.
 
+### Wallpaper (`wallpaper`)
+
+An optional object `{ "image", "fit"? }` that sets the theme's desktop background:
+
+- `image`: `.svg`, `.png`, `.webp`, `.jpg` or `.jpeg` file in the package.
+- `fit`: optional `"fill"` (default, covers the desktop), `"fit"` (shows the whole image with
+  `desktop-background` behind uncovered edges), `"stretch"`, `"center"` or `"tile"`.
+
+The **Theme** card under **Settings → Appearance → Wallpaper** previews the active theme's
+wallpaper, and the desktop displays it only when **Wallpaper** is set to **Theme** (the default
+when the user has not picked another wallpaper). If the user selects a built-in wallpaper or
+uploads their own image, the desktop stops showing the theme's wallpaper until they select
+**Theme** again. If the active theme omits `wallpaper`, **Theme** shows Nodi's default **Mist**
+wallpaper.
+
 ## User settings take priority
 
 In **Settings → Appearance**, the user can override parts of the active theme:
@@ -290,6 +309,8 @@ In **Settings → Appearance**, the user can override parts of the active theme:
 - **Font size**: chooses `Theme` or `12 px`–`18 px` for body text (`text-m`). Nodi scales all tokens
   marked as scaling in [Theme tokens](theme-tokens.md) by `userSize / themeTextM` (control and bar
   heights do not shrink below their base sizes when the scale factor is less than `1`).
+- **Wallpaper**: chooses `Theme`, a built-in wallpaper (`Mist`, `Sand`, `Meadow`, `Paper`) or an
+  uploaded image. Any choice other than `Theme` overrides the theme's `wallpaper`.
 - **Title bar → Button position**: chooses `Theme`, `Left` or `Right`, overriding
   `titlebar-buttons`.
 - **Title bar → Title position**: chooses `Theme`, `Left` or `Center`, overriding `titlebar-title`.
@@ -317,8 +338,8 @@ Choosing **Theme** restores the theme's own value for that setting.
   `var()` target types and circular references (including cycles with default values);
 - safety rules on every string value (length, characters, balanced quotes/parentheses, allowed
   functions, no `var()` fallbacks);
-- that every file in `icons`, `apps`, `cursors` and `fonts` exists in the zip with an allowed
-  extension and lies outside `native/`, and that archive limits pass.
+- that every file in `icons`, `apps`, `cursors`, `fonts` and `wallpaper` exists in the zip with an
+  allowed extension and lies outside `native/`, and that archive limits pass.
 
 When a package is installed on another version of Nodi whose token registry differs, Nodi does not
 reject the plugin for unknown or changed tokens. Any token that the running version does not

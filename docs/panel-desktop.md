@@ -67,17 +67,24 @@ panel.menus.change('desktop', items => [
 ]);
 ```
 
-- `panel.desktop.wallpaper` returns `{ name }` or `{ image, fit }`.
+- `panel.desktop.wallpaper` returns:
+  - `{ name }` for built-in wallpapers (`mist`, `sand`, `meadow` or `paper`);
+  - `{ name, image, fit, x, y, zoom }` for `theme` and `upload`, where `image` is a URL or `null`
+    (when the active theme has no wallpaper image or an uploaded image has not arrived on this
+    device yet; for `theme`, `x` and `y` are `0.5` and `zoom` is `1`);
+  - `{ image, fit }` (with no `name`) when a panel plugin has set its own image on this page.
 - `panel.desktop.setWallpaper({ name, onUserChange? })` changes the shared setting and returns
-  a promise for the save. Names are `mist`, `sand`, `meadow` and `paper`.
+  a promise for the save. Names are `theme`, `mist`, `sand`, `meadow`, `paper` and `upload`.
+  Passing `upload` throws an error when no image has been uploaded yet.
 - `panel.desktop.setWallpaper({ image, fit?, onUserChange? })` takes an image URL and changes
-  only this page. Settings shows no built-in selection. It returns a handle. `remove()` shows the
-  saved built-in wallpaper again and does nothing once another wallpaper has replaced the image.
+  only this page. Settings leaves all wallpaper cards unchecked. It returns a handle. `remove()`
+  shows the saved wallpaper again and does nothing once another wallpaper has replaced the image.
   Save a package path or choice and reapply it at startup. `panel.data` shares that choice.
   Use local storage for a browser-only preference.
-- The most recent setter wins. If the user chooses a built-in wallpaper in Settings, even the
-  previously saved one, the current `onUserChange()` runs once. A choice in another browser also
-  counts. A plugin replacing a wallpaper does not call the displaced plugin's callback.
+- The most recent setter wins. If the user chooses a wallpaper, uploads an image or changes
+  fit or framing in **Settings → Appearance**—even re-selecting the previously saved wallpaper—the
+  current `onUserChange()` runs once. A change in another browser also counts. Switching themes or
+  another plugin replacing the wallpaper does not call `onUserChange()`.
 
 | `fit` | Result |
 |---|---|

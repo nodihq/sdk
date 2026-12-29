@@ -125,7 +125,8 @@ See [a complete package](panel.md#a-desktop-button) and [what the permission all
 
 Add `"themes"` at the top level to provide up to 32 light or dark themes for the Control Panel and
 apps. Theme keys follow the same identifier rules as window names. Each theme requires `name` and
-`mode` (`"light"` or `"dark"`) and may include `values`, `icons`, `apps`, `cursors` and `fonts`.
+`mode` (`"light"` or `"dark"`) and may include `values`, `icons`, `apps`, `cursors`, `fonts` and
+`wallpaper`.
 
 Themes need no permissions. A theme-only package sets `"windows": {}` and `"backend": null`, omits
 `panel`, and appears in **Plugins → Themes** without an **Open** button or launcher icon.

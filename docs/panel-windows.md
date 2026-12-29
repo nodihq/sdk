@@ -165,9 +165,11 @@ win.subscribe(current => { if (current) update(); });
   any parts hidden by the active theme. `hidden.remove()` releases your request. Other plugins may
   still hide that part.
 - Read `buttons` (`left` or `right`), `centered`, `height` in CSS pixels (including active theme
-  and font-size scaling) and `panelVisible` on `win.titlebar`. These values follow the active
-  [theme](themes.md) and user overrides in **Settings → Appearance → Title bar**. Each tab has its
-  own title bar. Only the current one shows.
+  and font-size scaling), `controls` (array of visible built-in control names in display order, such
+  as `['minimize', 'maximize', 'close']`), `icon` (boolean, whether the app icon is shown) and
+  `panelVisible` on `win.titlebar`. These values follow the active [theme](themes.md) and user
+  overrides in **Settings → Appearance → Title bar**. Each tab has its own title bar. Only the
+  current one shows.
 
 To draw the entire bar, use `win.titlebar.replace(render)`. The panel calls `render(element)`
 when your replacement takes over. Return a cleanup function synchronously. It runs when another
@@ -185,7 +187,9 @@ const bar = win.titlebar.replace(element => {
 });
 ```
 
-`ui-titlebar` handles dragging, double-click, right-click and keyboard controls.
+`ui-titlebar` follows `win.titlebar` (including `buttons`, `centered`, `height`, `controls` and
+`icon`), displays `win.icon` when `win.titlebar.icon` is true, updates live when the theme or title
+bar settings change, and handles dragging, double-click, right-click and keyboard controls.
 Use `slot="actions"` for extra buttons.
 
 ## Scripts in apps

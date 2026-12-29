@@ -14,8 +14,8 @@ export default function (panel) {
   layout();
   panel.desktop.subscribe(layout);
 
-  const settings = panel.settings.addPage({
-    name: 'Desktop Files', icon: 'folder',
+  panel.settings.addPage({
+    id: 'folder', name: 'Desktop Files', icon: 'folder',
     async render(element) {
       const device = document.createElement('ui-select');
       const devices = await panel.devices.list();
@@ -39,7 +39,7 @@ export default function (panel) {
     },
   });
 
-  const configure = () => panel.settings.open(settings);
+  const configure = () => panel.open('settings/folder');
   const refresh = () => load(folder);
   const report = error => panel.notices.show({ kind: 'error', text: error.message });
   const stops = [];

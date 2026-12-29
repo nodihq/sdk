@@ -19,7 +19,7 @@ export default function (panel) {
 
   choose(localStorage.getItem(key));
   panel.settings.addPage({
-    name: 'Wallpapers', icon: 'images',
+    id: 'wallpapers', name: 'Wallpapers', icon: 'images',
     render(element) {
       const gallery = document.createElement('div');
       gallery.className = 'example-wallpapers';

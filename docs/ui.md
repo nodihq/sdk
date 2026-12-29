@@ -26,6 +26,7 @@ Tag names and attributes may change before 1.0.
 | Toolbar | `<ui-toolbar><ui-select>…</ui-select><ui-button slot="end">Clear</ui-button></ui-toolbar>` (`variant="subtle"` for grey bar) |
 | Split view | `<ui-split width="180"><nav slot="sidebar">…</nav><main>…</main></ui-split>` |
 | Tabs | `<ui-tabs aria-label="Files" value="a" addable><ui-tab value="a" closable>Notes</ui-tab><ui-tab value="b">Todo</ui-tab></ui-tabs>` |
+| [Page navigation](navigation.md) | `<ui-navigation><ui-page name="home">…</ui-page><ui-page name="details" label="Details">…</ui-page></ui-navigation>` |
 | Sidebar nav | `<ui-nav aria-label="Sections" value="a"><ui-nav-item value="a">General</ui-nav-item></ui-nav>` |
 | Group card | `<ui-group heading="General">…</ui-group>` |
 | Setting row | `<ui-setting label="Theme" description="Follow system"><ui-segmented>…</ui-segmented></ui-setting>` |
@@ -94,7 +95,7 @@ becomes part of the label for `right`. Clicking it selects the option. Use a non
 
 ## Styles
 
-The panel applies the active [theme](themes.md) and the user's font and font-size settings. Pages
+The panel applies the active [theme](themes.md) and the user's [Appearance choices](themes.md#user-settings-take-priority). Pages
 that use these CSS variables follow theme, font and light/dark changes automatically.
 
 Avoid hardcoding pixel heights on rows, buttons or text containers—use `min-height` or the control
@@ -105,7 +106,7 @@ increases **Font size** in Settings.
 |---|---|
 | Backgrounds | `--surface`, `--surface-subtle`, `--surface-hover`, `--surface-active`, `--border` |
 | Text | `--text`, `--text-secondary`, `--font`, `--font-mono`, `--text-xs` (11 px), `--text-s` (12 px), `--text-m` (13 px), `--text-l` (15 px), `--text-xl` (20 px) |
-| Color | `--accent`, `--on-accent`, `--danger`, `--positive`, `--caution`, `--focus`, `--focus-ring` |
+| Color | `--accent`, `--on-accent`, `--danger`, `--on-danger`, `--positive`, `--caution`, `--focus`, `--focus-ring` |
 | Controls and rows | `--control-height`, `--control-radius`, `--row-height`, `--row-radius` |
 | Scrollbars | `--scrollbar-size`, `--scrollbar-radius`, `--scrollbar-track`, `--scrollbar-thumb`, `--scrollbar-thumb-hover`, `--scrollbar-thumb-active` |
 | Shadows | `--shadow-window`, `--shadow-window-selected`, `--shadow-menu` |
@@ -114,7 +115,20 @@ increases **Font size** in Settings.
 | Motion | `--motion-fast` (120 ms), `--motion` (180 ms), `--ease`. Both durations are zero with reduced motion. |
 
 Default sizes shown above come from the built-in theme and can change with the active theme or user
-font size. See [Theme tokens](theme-tokens.md) for all 317 tokens.
+font size. See [Theme tokens](theme-tokens.md) for the full list.
+
+Use `--on-accent` on solid `--accent` fills and `--on-danger` on solid `--danger` fills.
+A selected `<ui-nav-item>` uses `--text` on `--surface`.
+
+## Motion
+
+Use `var(--motion)` for transitions such as a page slide and `var(--motion-fast)` for brief
+changes such as hover. For example, use `transition: opacity var(--motion-fast) var(--ease)`.
+Both durations become zero when the user chooses **Animations → Off** or the system requests
+reduced motion. Apply the final state even if no `transitionend` event fires.
+
+For a scripted animation, read the computed duration in milliseconds each time the effect starts.
+Skip playback at zero. See the [minimize animation](panel-windows.md#animations) for an example.
 
 ## Split views
 

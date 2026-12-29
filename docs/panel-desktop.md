@@ -96,29 +96,66 @@ panel.menus.change('desktop', items => [
 
 ## Settings
 
+Call `panel.settings.addPage` once for each page your plugin needs. Right-click the desktop
+and choose **Backgrounds** to open this page with a suggested wallpaper.
+
 ```js
 const page = panel.settings.addPage({
-  name: 'Backgrounds', icon: 'images',
-  render(element) {
+  id: 'backgrounds', name: 'Backgrounds', icon: 'images',
+  render(element, { params }) {
     const button = document.createElement('ui-button');
-    button.textContent = 'Use Meadow';
-    button.onclick = () => panel.desktop.setWallpaper({ name: 'meadow' });
+    const sand = params?.wallpaper === 'sand';
+    button.textContent = sand ? 'Use Sand' : 'Use Meadow';
+    button.onclick = () => panel.desktop.setWallpaper({ name: sand ? 'sand' : 'meadow' });
     element.append(button);
     return () => button.remove();
   },
 });
 panel.menus.change('desktop', items => [
-  ...items, { label: 'Backgrounds', onClick: () => panel.settings.open(page) },
+  ...items, { label: 'Backgrounds', onClick: () => panel.open('settings/backgrounds') },
 ]);
 ```
 
-`panel.settings.addPage({ name, icon, render })` takes a sidebar label, a built-in icon name and a
-function. It returns a page handle. `panel.settings.open(page)` opens Settings at that page. It
-returns nothing and ignores a removed handle. `render(element)` runs each time the user enters the
-page. Append [UI components](ui.md) and optionally return a cleanup function. The panel calls it
-when the user switches pages, the Settings view goes away or you remove the page.
-Minimizing Settings keeps the page mounted. Rendering may be async.
-`page.remove()` unregisters the page. If it was current, Settings returns to Appearance.
+- `panel.settings.addPage({ id, name?, icon?, render })` requires a unique `id` within your plugin.
+  Use the [window name rules](navigation.md#addresses). An invalid or duplicate ID throws.
+  Omit `name` or `icon` to use the plugin's name or icon. Supply a built-in icon name or a URL
+  such as `panel.url('icon.svg')`.
+- `panel.open('settings')` opens your first registered page. Pass an
+  [address and optional parameters](navigation.md#addresses) to open a specific page.
+  For example, passing `{ wallpaper: 'sand' }` as the second argument changes the button to **Use Sand**.
+- `render(element, { params })` runs when the page opens. Choosing it in the sidebar gives
+  `undefined` for `params`. Reopening the active page renders it again if either request supplied
+  parameters. Append [UI components](ui.md) and optionally return a cleanup function. Rendering
+  may be async. Nodi calls the cleanup function on a new render, on leaving the page, when the
+  Settings view goes away or when you remove the page. Minimizing Settings keeps the page mounted.
+- `page.remove()` unregisters the page. If it was current, Settings returns to Appearance.
+
+## Theme values
+
+Use `panel.theme.change(values)` to try a color or change the look of the panel and its app
+windows together. This example adds two desktop menu items to adjust and undo the change.
+
+```js
+const change = panel.theme.change({ accent: '#c2410c', 'window-radius': 4 });
+const menu = panel.menus.change('desktop', items => [
+  ...items,
+  { label: 'Use teal', onClick: () => change.update({ accent: 'light-dark(#0f766e, #4fd1c5)' }) },
+  { label: 'Undo changes', onClick() { change.remove(); menu.remove(); } },
+]);
+```
+
+Pass the [theme file's `values` object](themes.md#token-values) directly. Use `light-dark()` for
+separate light and dark colors. Only [theme tokens](theme-tokens.md) are accepted. For images,
+use [wallpaper](#wallpaper). Icons, cursors and font files belong in a theme file.
+
+- `change.update(values)` replaces the whole set. **Use teal** also releases the window radius.
+  An invalid name or value throws synchronously and leaves the previous set intact.
+- For each token, [Appearance choices](themes.md#user-settings-take-priority) take priority,
+  followed by the most recently added change, the selected theme and Nodi's defaults.
+  Updating a change keeps its place in that order.
+- `change.remove()` releases the whole set. Nodi also releases it when the plugin stops, including
+  on disable or upgrade. Changes are local to this panel page and its windows. They do not sync
+  or affect admin dialogs. A panel script can apply them again on each load.
 
 ## Menus
 

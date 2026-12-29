@@ -131,6 +131,7 @@ for the JavaScript tests.
 - [Go backend](docs/go.md)
 - [Data](docs/data.md)
 - [Window SDK](docs/windows.md)
+- [Page navigation](docs/navigation.md)
 - [Panel plugins](docs/panel.md)
 - [Themes](docs/themes.md)
 - [Theme tokens](docs/theme-tokens.md)

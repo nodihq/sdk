@@ -21,6 +21,8 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.ready()` | Shows the window's content. Call it after the first drawing. |
 | `nodi.app` | `{ id, name, version }`. |
 | `nodi.window` | `{ id, type, params }` of this window |
+| `nodi.open(address, params?)` | Opens a [page in your plugin](navigation.md#addresses), including its Settings pages. The promise resolves without a value. |
+| `nodi.window.onOpenPage(fn)` | Registers a [page handler](navigation.md#handling-requests-yourself) before `ready()`. A connected `<ui-navigation>` does this for you. |
 | `nodi.window.open(type, params?, { key }?)` | Opens a window of this app or returns to an existing one. Returns its ID, waiting for a new window's record to be saved even across a lost connection. |
 | `nodi.window.getSession()`, `setSession(value)` | One JSON value per window (up to 256 KiB), local to this browser tab. Survives reload in sessionStorage, never synced. Returns `null` when absent or unavailable. Setting `null` or removing the window here or elsewhere clears it. |
 | `nodi.window.onClose(fn)` | For `close: "ask"`, calls `fn()` when the user presses Close. Return `true` to remove the window or `false` to keep it. The answer for a single window is synchronous. See below for groups. Returns a function that unregisters the handler. |
@@ -30,7 +32,7 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.window.focus(element)` | Focuses `element` while this window is selected. Does nothing otherwise. |
 | `nodi.window.subscribe(fn)` | Calls `fn(visible)` after a change. |
 | `nodi.theme.mode` | `light` or `dark`. The SDK applies the mode and active [theme](themes.md) to the page. Most apps need nothing else. |
-| `nodi.theme.subscribe(fn)` | Calls `fn(mode)` when light/dark mode, the active theme or user font settings change. Re-read computed CSS colors here if you draw on a `<canvas>`. |
+| `nodi.theme.subscribe(fn)` | Calls `fn(mode)` when light/dark mode, the active theme or user appearance settings change. Re-read computed CSS colors here if you draw on a `<canvas>`. |
 | `nodi.notices.attach(content, restoreFocus?)` | Places notices beside the content in the window layout. |
 | `nodi.notices.show({ kind, text, … })` | Adds a notice and returns a handle with `update(changes)` and `close()`. |
 | `nodi.ports.output(name, { element })` | Returns `{ send(value), setAvailable(yes) }`. |
@@ -84,6 +86,9 @@ Avoid `autofocus` and `element.focus()`. In Chromium, Ctrl+F can stop an unselec
 a match inside it.
 
 ## Opening windows
+
+Use [`nodi.open`](navigation.md#addresses) for a page in the topmost window of a type.
+Use `nodi.window.open` to supply window parameters or choose an instance by key.
 
 **Opening by key.** For `multiple: true`, `nodi.window.open('album', { id }, { key: id })` reuses the window
 of this app and type with that key, even at the 50-window limit. It keeps its position, size and original `params`.

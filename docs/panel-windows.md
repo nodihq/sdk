@@ -266,8 +266,12 @@ binding or restores the previous one.
 ## Animations
 
 ```js
-const fade = panel.animations.replace('minimize', ({ element }) =>
-  element.animate([{ opacity: 1 }, { opacity: 0 }], 180).finished);
+const fade = panel.animations.replace('minimize', ({ element }) => {
+  const duration = parseFloat(getComputedStyle(element).getPropertyValue('--motion'));
+  if (duration > 0) {
+    return element.animate([{ opacity: 1 }, { opacity: 0 }], duration).finished;
+  }
+});
 ```
 
 `panel.animations.replace(kind, fn)` calls `fn({ win, element, from, to })` with the window,
@@ -284,5 +288,7 @@ its outer element and two rectangles in desktop pixels.
 Return a promise that settles at the end. Returning nothing skips the animation.
 The panel continues after one second. A new transition can interrupt the old one.
 For close, the app connection has ended. The element stays until the animation ends.
-The browser may still update the frame. Reduced motion skips the callback.
+The browser may still update the frame. Nodi skips the callback when the system requests reduced
+motion or `motion` is zero, including **Animations → Off**. Follow the
+[motion settings](ui.md#motion) for your own effects too.
 `fade.remove()` restores the previous behavior for future animations.

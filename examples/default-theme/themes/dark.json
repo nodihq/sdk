@@ -10,6 +10,7 @@
     "accent": "#6cb2ff",
     "on-accent": "#06203b",
     "danger": "#ff8a85",
+    "on-danger": "#06203b",
     "positive": "#6ad08b",
     "caution": "#f0bd5a",
     "focus": "#8cc4ff",

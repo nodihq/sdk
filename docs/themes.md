@@ -124,6 +124,32 @@ themes.
 - In **Plugins** details and CLI summaries (`nodi plugin install`, `nodi plugin dev`, `nodi plugin list --json`),
   Nodi lists `"light"` themes first and then `"dark"` themes, each in manifest array order.
 
+## Theme settings
+
+Add `settingsPage` to an entry in the manifest's `themes.light` or `themes.dark` array to give
+that theme a **Theme settings** button. For example, a plugin that registers the
+[Backgrounds page](panel-desktop.md#settings) can use this entry.
+
+```json
+{
+  "id": "latte",
+  "name": "Latte",
+  "file": "themes/latte.json",
+  "settingsPage": "settings/backgrounds"
+}
+```
+
+Use a [window or window/page address](navigation.md#addresses) in the same plugin.
+`settings` opens your first registered Settings page and `settings/backgrounds` selects that
+sidebar item. Both require a [panel script and permission](package.md#panel). To use your own
+window instead, declare it in `windows` and use an address such as `main` or `main/details`.
+Nodi reserves the window name `settings`. It checks the address and window in the manifest
+and looks up the page [when opened](navigation.md#missing-pages).
+
+In **Settings → Appearance**, the button sits to the left of the selected theme's menu.
+**Plugins** shows it beside each applicable theme while the plugin is enabled. Clicking it opens
+and selects the destination. Omit `settingsPage` to leave out the button.
+
 ## Theme files and defaults
 
 Each theme file is a JSON object (up to 256 KiB, `{}` is valid) with no `name` or `mode` fields.
@@ -133,13 +159,16 @@ Any token omitted from `values` keeps Nodi's default, and a value equal to that 
 omitted.
 
 Many component tokens derive from base tokens through `var()` references. For example, changing
-`accent` automatically updates primary buttons, selected rows, focus indicators, switches, sliders,
+`accent` automatically updates primary buttons, selected list rows, switches, sliders,
 progress bars, active ports, snap previews and selected menu items. Start by adjusting the base
 tokens (`surface`, `surface-subtle`, `surface-hover`, `surface-active`, `border`, `text`,
 `text-secondary`, `accent`, `on-accent`), and only override component tokens where you want them to
 differ.
 
-See [Theme tokens](theme-tokens.md) for all 317 tokens, and
+Set `focus` separately for focus indicators. Pair `accent` with `on-accent` and `danger` with
+`on-danger` for text and icons on solid fills. The selected sidebar item uses `text` on `surface`.
+
+See [Theme tokens](theme-tokens.md) for the full list and
 [Default Theme](../examples/default-theme/README.md) for a complete reference package with both
 `themes/light.json` and `themes/dark.json`.
 
@@ -178,6 +207,9 @@ another CSS token with `var(--name)`:
   `var()`.
 
 ### Title bar controls
+
+`titlebar-padding` sets a minimum horizontal inset. The panel and `<ui-titlebar>` keep at least
+8 px on each side and move the icon and buttons inward to clear large window corners.
 
 `titlebar-buttons` sets whether window buttons sit on the `"left"` or `"right"`. If you set
 `titlebar-buttons` to `"left"` and omit `titlebar-controls`, Nodi orders the buttons
@@ -325,7 +357,32 @@ wallpaper.
 
 ## User settings take priority
 
-In **Settings → Appearance**, the user can override parts of the active theme:
+In **Settings → Appearance**, a user's choice overrides both
+[panel changes](panel-desktop.md#theme-values) and the active theme. The four choices below
+sync across devices. Each starts at **Theme**. See [affected tokens](theme-tokens.md#appearance-overrides)
+for the exact list, including component values set explicitly by the theme.
+
+- **Accent color** replaces `accent`, `on-accent`, `focus` and related colors for buttons,
+  controls, selections, menus, ports and snap previews. The nine presets have light and dark
+  variants. **Custom** saves the color as chosen. For each mode Nodi lightens or darkens it
+  only as needed to reach 3:1 contrast against that mode's `surface`, then chooses black or
+  white for `on-accent` by contrast. Theme colors and presets skip this correction. Blue keeps
+  Nodi's default focus and foreground colors. `danger` and `on-danger` stay independent.
+- **Corners** replaces base and component radii. **Small**, **Medium** and **Large** set
+  `radius-s`, `radius-m` and `radius-l` to 3/6/9, 6/10/14 and 10/16/22 px respectively.
+  Checkbox radii are 2, 3 and 5 px. Pill shapes stay round and snapped and maximized windows
+  have square corners. **None** sets all these radii to zero.
+- **Shadows** resets component shadows to Nodi's defaults. **Light** halves their opacity,
+  **Medium** keeps it and **Strong** multiplies it by 1.6. Tokens whose default is `none`
+  keep their theme or panel values in these three modes. **None** removes all shadows.
+- **Animations** sets `motion-fast` and `motion` to 60 and 90 ms for **Fast**, 120 and 180 ms
+  for **Normal**, or zero for **Off**. The theme's `ease` still applies. A system request for
+  reduced motion always sets both durations to zero. See [Motion](ui.md#motion).
+
+On supported browsers, Nodi draws smoother curves on windows, dialogs, menus and notifications.
+This affects rendering only. Radius values are still in CSS pixels and zero still means square.
+
+Other Appearance choices also take priority.
 
 - **Font**: chooses `Theme`, `System`, a locally installed font or a custom font name. A non-Theme
   choice replaces `font` (leaving `font-mono` untouched).
@@ -338,7 +395,7 @@ In **Settings → Appearance**, the user can override parts of the active theme:
   `titlebar-buttons`.
 - **Title bar → Title position**: chooses `Theme`, `Left` or `Center`, overriding `titlebar-title`.
 
-Choosing **Theme** restores the theme's own value for that setting.
+Choosing **Theme** releases that override. Panel changes still take priority over theme values.
 
 ## What themes do not control
 
@@ -348,7 +405,8 @@ Choosing **Theme** restores the theme's own value for that setting.
 - **Editor syntax highlighting**: Code syntax highlighting colors are not controlled by UI theme
   tokens.
 - **Admin dialogs and the password window**: The admin confirmation dialog and the separate admin
-  password input window follow only light and dark mode—never theme tokens, icons or cursors.
+  password input window follow light and dark mode and ignore theme tokens, icons and cursors.
+  Admin dialogs also respect **Animations → Off** and system reduced motion.
 - **Connection wire colors**: Wire colors are chosen per connection. Themes control wire widths,
   opacity, flowing dots and minimized wire labels.
 
@@ -356,9 +414,9 @@ Choosing **Theme** restores the theme's own value for that setting.
 
 `nodi plugin pack` and `nodi plugin dev` check:
 
-- manifest fields, `themes.light` and `themes.dark` entries (`id`, `name`, `file`), uniqueness of
-  `id` across both arrays, and that each theme file exists, is at most 256 KiB and is valid JSON
-  with no unknown or duplicate fields;
+- manifest fields, `themes.light` and `themes.dark` entries (`id`, `name`, `file` and optional
+  `settingsPage`), the address and target window, and uniqueness of `id` across both arrays;
+- that each theme file exists, is at most 256 KiB and is valid JSON with no unknown or duplicate fields;
 - every token name in `values` against Nodi's token registry, its type, `choice`/`list` values,
   `var()` target types and circular references (including cycles with default values);
 - safety rules on every string value (length, characters, balanced quotes/parentheses, allowed

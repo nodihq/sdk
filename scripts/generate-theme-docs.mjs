@@ -34,6 +34,7 @@ const SECTIONS = [
         'accent',
         'on-accent',
         'danger',
+        'on-danger',
         'positive',
         'caution',
         'focus',
@@ -55,7 +56,7 @@ const SECTIONS = [
   {
     id: 'typography-motion',
     title: 'Typography and motion',
-    intro: 'Font stacks, text sizes, font weights and transition timing. Durations become zero when the system asks for reduced motion.',
+    intro: 'Font stacks, text sizes, font weights and transition timing. Durations become zero with Animations set to Off or when the system requests reduced motion.',
     match: (name) =>
       name === 'font' ||
       name === 'font-mono' ||
@@ -103,7 +104,7 @@ const SECTIONS = [
   {
     id: 'rows-tabs',
     title: 'Rows and in-app tabs',
-    intro: 'List, tree and sidebar navigation rows (`row-*`) and in-app `<ui-tabs>` strips (`tabs-*`). Window tab bars use `tab-*` below.',
+    intro: 'List, tree and sidebar navigation rows (`row-*`) and in-app `<ui-tabs>` strips (`tabs-*`). The selected `<ui-nav-item>` uses `text` on `surface`. Window tab bars use `tab-*` below.',
     match: (name) => name.startsWith('row-') || name.startsWith('tabs-'),
   },
   {
@@ -120,7 +121,7 @@ const SECTIONS = [
   {
     id: 'titlebar',
     title: 'Title bar',
-    intro: 'Window title bar size, typography, alignment and visible controls. User choices in Settings override `titlebar-buttons` and `titlebar-title`.',
+    intro: 'The panel and `<ui-titlebar>` treat `titlebar-padding` as a minimum horizontal inset. They keep at least 8 px on each side and allow extra room for large window corners. User choices in Settings override `titlebar-buttons` and `titlebar-title`.',
     match: (name) =>
       [
         'titlebar-height',
@@ -348,9 +349,24 @@ function generateDocs(tokens, groups) {
     '- `choice`, `flag` and `list` tokens are read by the Control Panel and do not become CSS variables.',
     '- Defaults shown as `var(--name)` inherit from that token unless you set them explicitly.',
     '',
-    '## Sections',
+    '## Appearance overrides',
+    '',
+    'A user choice in [Appearance](themes.md#user-settings-take-priority) overrides theme and panel values for the tokens below. Choosing **Theme** releases the override.',
     '',
   ];
+  const styles = { accent: 'Accent color', corners: 'Corners', shadows: 'Shadows' };
+  for (const [style, label] of Object.entries(styles)) {
+    const names = Object.keys(tokens).filter(name => tokens[name].style === style);
+    lines.push(`- **${label}** — ${names.map(formatCodeCell).join(', ')}.`);
+  }
+  lines.push(
+    '- **Animations** — `motion-fast`, `motion`.',
+    '',
+    'Shadows that default to `none` are overridden only by **Shadows → None**.',
+    '',
+    '## Sections',
+    '',
+  );
 
   for (const group of groups) {
     const slug = group.title

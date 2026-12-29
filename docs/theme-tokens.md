@@ -2,7 +2,7 @@
 
 # Theme tokens
 
-This reference lists all 317 theme tokens supported by Nodi. Use a token name without the leading `--` inside a theme file's `values` object (for example, in `themes/light.json`). CSS custom properties in app pages and style sheets use the same name with `--` (for example, `accent` becomes `--accent`).
+This reference lists all 318 theme tokens supported by Nodi. Use a token name without the leading `--` inside a theme file's `values` object (for example, in `themes/light.json`). CSS custom properties in app pages and style sheets use the same name with `--` (for example, `accent` becomes `--accent`).
 
 See [Themes](themes.md) for how to write, test and package a theme, and [Default Theme](../examples/default-theme/README.md) for a complete example package containing every token below.
 
@@ -12,9 +12,20 @@ See [Themes](themes.md) for how to write, test and package a theme, and [Default
 - `choice`, `flag` and `list` tokens are read by the Control Panel and do not become CSS variables.
 - Defaults shown as `var(--name)` inherit from that token unless you set them explicitly.
 
+## Appearance overrides
+
+A user choice in [Appearance](themes.md#user-settings-take-priority) overrides theme and panel values for the tokens below. Choosing **Theme** releases the override.
+
+- **Accent color** — `accent`, `on-accent`, `focus`, `focus-ring`, `selection-background`, `selection-text`, `button-primary-background`, `button-primary-text`, `button-primary-border`, `input-border-focus`, `switch-background-selected`, `switch-border-selected`, `switch-knob-selected`, `checkbox-background-selected`, `checkbox-border-selected`, `slider-fill`, `slider-knob`, `progress-fill`, `row-background-selected`, `row-background-selected-hover`, `row-text-selected`, `tabs-tab-indicator`, `snap-preview-background`, `snap-preview-border`, `menu-item-background-selected`, `menu-item-text-selected`, `port-background-active`.
+- **Corners** — `radius-s`, `radius-m`, `radius-l`, `scrollbar-radius`, `control-radius`, `button-radius`, `button-icon-radius`, `input-radius`, `checkbox-radius`, `progress-radius`, `segmented-radius`, `row-radius`, `group-radius`, `dialog-radius`, `badge-radius`, `titlebar-control-radius`, `window-radius`, `window-snapped-radius`, `window-maximized-radius`, `snap-preview-radius`, `tab-radius`, `launcher-radius`, `launchpad-tile-radius`, `launchpad-search-radius`, `menu-radius`, `menu-item-radius`, `notice-radius`, `toast-radius`, `tooltip-radius`, `wire-label-radius`.
+- **Shadows** — `shadow-window`, `shadow-window-selected`, `shadow-menu`, `button-shadow`, `switch-knob-shadow`, `segmented-selected-shadow`, `dialog-shadow`, `window-shadow`, `window-shadow-selected`, `window-snapped-shadow`, `launcher-shadow`, `launchpad-icon-shadow`, `menu-shadow`, `notice-shadow`, `toast-shadow`, `tooltip-shadow`.
+- **Animations** — `motion-fast`, `motion`.
+
+Shadows that default to `none` are overridden only by **Shadows → None**.
+
 ## Sections
 
-- [Base colors and states](#base-colors-and-states) (19)
+- [Base colors and states](#base-colors-and-states) (20)
 - [Shadows, radii and spacing](#shadows-radii-and-spacing) (12)
 - [Typography and motion](#typography-and-motion) (13)
 - [Scrollbars](#scrollbars) (6)
@@ -50,6 +61,7 @@ Core palette tokens. Many component tokens reference these through `var()`, so c
 | `accent` | `color` | `#0066cc` | `#6cb2ff` | Main action and selection color |
 | `on-accent` | `color` | `#ffffff` | `#06203b` | Text and icon color on top of accent fills |
 | `danger` | `color` | `#c4262e` | `#ff8a85` | Destructive action and error color |
+| `on-danger` | `color` | `#ffffff` | `#06203b` | Text and icon color on solid destructive actions |
 | `positive` | `color` | `#1a7a3c` | `#6ad08b` | Success and active status color |
 | `caution` | `color` | `#8a5a00` | `#f0bd5a` | Warning and attention status color |
 | `focus` | `color` | `#0066cc` | `#8cc4ff` | Focus indicator color |
@@ -81,7 +93,7 @@ Shared elevation shadows, corner radii and spacing steps.
 
 ## Typography and motion
 
-Font stacks, text sizes, font weights and transition timing. Durations become zero when the system asks for reduced motion.
+Font stacks, text sizes, font weights and transition timing. Durations become zero with Animations set to Off or when the system requests reduced motion.
 
 | Token | Type | Light default | Dark default | Description |
 |---|---|---|---|---|
@@ -216,7 +228,7 @@ Interactive form controls and progress bars.
 
 ## Rows and in-app tabs
 
-List, tree and sidebar navigation rows (`row-*`) and in-app `<ui-tabs>` strips (`tabs-*`). Window tab bars use `tab-*` below.
+List, tree and sidebar navigation rows (`row-*`) and in-app `<ui-tabs>` strips (`tabs-*`). The selected `<ui-nav-item>` uses `text` on `surface`. Window tab bars use `tab-*` below.
 
 | Token | Type | Light default | Dark default | Description |
 |---|---|---|---|---|
@@ -270,7 +282,7 @@ Cards, modal dialogs, status dots, badges and banners.
 
 ## Title bar
 
-Window title bar size, typography, alignment and visible controls. User choices in Settings override `titlebar-buttons` and `titlebar-title`.
+The panel and `<ui-titlebar>` treat `titlebar-padding` as a minimum horizontal inset. They keep at least 8 px on each side and allow extra room for large window corners. User choices in Settings override `titlebar-buttons` and `titlebar-title`.
 
 | Token | Type | Light default | Dark default | Description |
 |---|---|---|---|---|

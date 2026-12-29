@@ -92,6 +92,7 @@ or `themes`.
 
 - A plugin with windows has a `main` type. The launcher opens it. Window and port names have 1 to 64 lowercase
   letters, digits, underscores or hyphens. Start and end with a letter or digit.
+  The window type `settings` is reserved for [Settings addresses](navigation.md#addresses).
 - `page`, `size`, `minSize`, `multiple` and `ports` are required.
 - `page` names a file in the package without `#`. Keep it outside `native/` in a native plugin.
 - `size` and `minSize` are positive finite widths and heights in CSS pixels. The minimum cannot exceed the size.
@@ -128,6 +129,11 @@ apps. Group references under `"light"` and/or `"dark"` arrays, where each entry 
 and `"file"` pointing to a `.json` theme file (at most 256 KiB, not `manifest.json`, and outside
 `native/`). Each theme file may include `values`, `icons`, `apps`, `cursors`, `fonts`, `wallpaper`
 and an optional ignored `"$schema"` string.
+
+Each theme entry can also specify a [Theme settings](themes.md#theme-settings) address such as
+`"settingsPage": "settings/backgrounds"` or `"settingsPage": "main/details"`. Use `settings`
+only with a [panel script](#panel). Other window types must be declared in `windows`. Nodi
+checks the address and window in the manifest and looks up the page when the user opens it.
 
 Themes need no permissions. A theme-only package sets `"windows": {}` and `"backend": null`, omits
 `panel`, and appears in **Plugins → Themes** without an **Open** button or launcher icon.

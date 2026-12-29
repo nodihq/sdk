@@ -102,7 +102,7 @@ nodi plugin dev echo
 
 Run these commands from the repository root. Only [Device History](examples/history/README.md) needs a build.
 [Saved Links](examples/links/README.md) uses JavaScript. [Window Controls](examples/window-controls/README.md)
-has no backend. [Default Theme](examples/default-theme/README.md) is a complete theme reference manifest.
+has no backend. [Default Theme](examples/default-theme/README.md) is a complete theme reference package.
 
 The [Virtual Desktops](examples/virtual-desktops/README.md), [Desktop Files](examples/desktop-files/README.md)
 and [Wallpapers](examples/wallpapers/README.md) examples run in the Control Panel. Refresh the panel after installation.

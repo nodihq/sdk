@@ -6,7 +6,7 @@ permissions.
 
 ## A minimal theme
 
-Create a directory called `paper-theme` with two files. Keep the directory outside any zip output
+Create a directory called `paper-theme` with three files. Keep the directory outside any zip output
 path.
 
 **`paper-theme/manifest.json`**
@@ -28,19 +28,25 @@ path.
     "capabilities": []
   },
   "themes": {
-    "day": {
-      "name": "Paper Day",
-      "mode": "light",
-      "values": {
-        "surface": "#fbf8f2",
-        "surface-subtle": "#f1eadf",
-        "text": "#2a241d",
-        "text-secondary": "#6c6154",
-        "accent": "#8a4b12",
-        "on-accent": "#ffffff",
-        "desktop-background": "#e9e0d2"
-      }
-    }
+    "light": [
+      { "id": "day", "name": "Paper Day", "file": "themes/day.json" }
+    ]
+  }
+}
+```
+
+**`paper-theme/themes/day.json`**
+
+```json
+{
+  "values": {
+    "surface": "#fbf8f2",
+    "surface-subtle": "#f1eadf",
+    "text": "#2a241d",
+    "text-secondary": "#6c6154",
+    "accent": "#8a4b12",
+    "on-accent": "#ffffff",
+    "desktop-background": "#e9e0d2"
   }
 }
 ```
@@ -68,7 +74,7 @@ Select **Paper Day** in the Control Panel:
   If your appearance mode is pinned to Dark, clicking **Use** on a light theme also switches to Light
   so you see it immediately.
 
-While `nodi plugin dev` is running, edit `manifest.json` (for example, change `accent` to `#1d6f5c`)
+While `nodi plugin dev` is running, edit `themes/day.json` (for example, change `accent` to `#1d6f5c`)
 and save. Nodi repacks the directory automatically and updates the Control Panel and open app
 windows live—no page refresh is needed. Press `Ctrl+C` to stop `dev` and return to the built-in
 **Nodi** theme.
@@ -79,19 +85,52 @@ To install the packaged theme on all devices in your network:
 nodi plugin install paper-theme.zip
 ```
 
-## Multiple themes and defaults
+## Multiple themes, IDs and display order
 
-A single package can declare up to 32 themes under `themes`. Each key uses 1 to 64 lowercase
-letters, digits, underscores or hyphens, starting and ending with a letter or digit.
+A single package can declare up to 32 themes total under `themes`, grouped into optional `"light"`
+and `"dark"` arrays. Here is an example with one light theme and two dark variants:
 
-Every theme requires:
+```json
+"themes": {
+  "light": [
+    { "id": "latte", "name": "Latte", "file": "themes/latte.json" }
+  ],
+  "dark": [
+    { "id": "frappe", "name": "Frappe", "file": "themes/frappe.json" },
+    { "id": "mocha", "name": "Mocha", "file": "themes/mocha.json" }
+  ]
+}
+```
 
+Each entry in `"light"` or `"dark"` requires:
+
+- `id`: stable identifier using 1 to 64 lowercase letters, digits, underscores or hyphens, starting
+  and ending with a letter or digit. IDs must be unique across the whole package, including between
+  `light` and `dark`. **Do not change an existing theme's `id` across upgrades**: Nodi saves the
+  user's selection as `<plugin id>/<theme id>`, so renaming `name` or reordering the array keeps
+  their selection intact, whereas changing `id` resets them back to the default **Nodi** theme.
 - `name`: display name (1 to 40 printable characters, one line, no edge or double spaces).
-- `mode`: `"light"` or `"dark"`. Users pick light themes in the **Light theme** slot and dark
-  themes in the **Dark theme** slot, so a package can provide a matching pair (or several variants).
+- `file`: package-root path to a `.json` theme file (at most 256 KiB, not `manifest.json`, and
+  outside `native/`). Multiple entries may point to the same file.
 
-Every other field (`values`, `icons`, `apps`, `cursors`, `fonts`, `wallpaper`) is optional. Any token
-omitted from `values` keeps Nodi's default, and a value equal to that default counts as omitted.
+Omitting both `"light"` and `"dark"`, or leaving both as empty arrays `[]`, counts as having no
+themes.
+
+**Display order follows array order.** Nodi does not sort themes alphabetically within a package:
+
+- In **Settings → Appearance → Theme** (`Light theme` and `Dark theme`), **Nodi** appears first,
+  followed by installed theme packages sorted by plugin name (ties by plugin ID), with each
+  package's themes in the exact order listed in its `"light"` or `"dark"` array.
+- In **Plugins** details and CLI summaries (`nodi plugin install`, `nodi plugin dev`, `nodi plugin list --json`),
+  Nodi lists `"light"` themes first and then `"dark"` themes, each in manifest array order.
+
+## Theme files and defaults
+
+Each theme file is a JSON object (up to 256 KiB, `{}` is valid) with no `name` or `mode` fields.
+Every section (`values`, `icons`, `apps`, `cursors`, `fonts`, `wallpaper`) is optional, and an
+optional top-level string `"$schema"` is allowed and ignored (Nodi never downloads or forwards it).
+Any token omitted from `values` keeps Nodi's default, and a value equal to that default counts as
+omitted.
 
 Many component tokens derive from base tokens through `var()` references. For example, changing
 `accent` automatically updates primary buttons, selected rows, focus indicators, switches, sliders,
@@ -101,15 +140,15 @@ tokens (`surface`, `surface-subtle`, `surface-hover`, `surface-active`, `border`
 differ.
 
 See [Theme tokens](theme-tokens.md) for all 317 tokens, and
-[Default Theme](../examples/default-theme/README.md) for a complete reference manifest with both
-light and dark defaults.
+[Default Theme](../examples/default-theme/README.md) for a complete reference package with both
+`themes/light.json` and `themes/dark.json`.
 
 ## Token values
 
 Each entry in `values` maps a token name (without the leading `--`) to a value matching its type in
 [Theme tokens](theme-tokens.md):
 
-| Type | Accepted values in `manifest.json` | How Nodi applies it |
+| Type | Accepted values in a theme file | How Nodi applies it |
 |---|---|---|
 | `color` | CSS color string (`#8a4b12`, `rgb(…)`, `oklch(…)`, `color-mix(…)`) or `var(--name)` | CSS custom property |
 | `length` | Finite number in CSS pixels (`44`) or standalone `var(--name)` | `<n>px` |
@@ -160,66 +199,48 @@ cannot load external URLs or inject CSS rules:
   `rgb`, `rgba`, `hsl`, `hsla`, `oklch`, `oklab`, `color-mix`, `light-dark`, `var`, `cubic-bezier`,
   `linear` and `steps`.
 - Functions such as `url()`, `image-set()`, `src()`, `element()`, `attr()` and `env()` are always
-  rejected. Bundle images and fonts using the dedicated manifest fields below.
+  rejected. Bundle images and fonts using the dedicated theme file fields below.
 - At run time, Nodi expands all `var()` references before applying them. Any value whose expanded
   string exceeds 4096 UTF-8 bytes or fails the browser's `CSS.supports()` check is ignored and falls
   back to Nodi's default, with a warning in the browser console.
 
 ## Icons, apps, cursors, fonts and wallpaper
 
-Every asset path starts at the package root without a leading slash, must exist as a regular file in
-the zip, cannot contain `#`, and must stay outside `native/`.
+Every asset path starts at the **package root** (not relative to the theme JSON file) without a
+leading slash, must exist as a regular file in the zip, cannot contain `#`, and must stay outside
+`native/`.
 
-Here is a complete manifest using all five asset fields:
+Here is a complete theme file (`themes/day.json`) using all five asset fields, referenced from
+`manifest.json` under `"themes": { "light": [{ "id": "day", "name": "Paper Day", "file": "themes/day.json" }] }`:
 
 ```json
 {
-  "schema": 1,
-  "id": "example.paper-assets",
-  "name": "Paper Assets",
-  "description": "Theme with custom interface icons, app icons, cursors, fonts and wallpaper.",
-  "version": "1.0.0",
-  "icon": "icon.svg",
-  "windows": {},
-  "backend": null,
-  "permissions": {
-    "devices": false,
-    "internet": false,
-    "system_access": "none",
-    "capabilities": []
+  "values": {
+    "accent": "#8a4b12",
+    "font": "\"Paper Sans\", sans-serif"
   },
-  "themes": {
-    "day": {
-      "name": "Paper Day",
-      "mode": "light",
-      "values": {
-        "accent": "#8a4b12",
-        "font": "\"Paper Sans\", sans-serif"
-      },
-      "icons": {
-        "x": "icons/close.svg",
-        "minus": "icons/minimize.svg"
-      },
-      "apps": {
-        "files": "apps/files.svg",
-        "nodi.settings": "apps/settings.svg"
-      },
-      "cursors": {
-        "pointer": { "image": "cursors/pointer.png", "x": 6, "y": 2 }
-      },
-      "fonts": [
-        {
-          "family": "Paper Sans",
-          "file": "fonts/paper-sans.woff2",
-          "weight": "400 700",
-          "style": "normal"
-        }
-      ],
-      "wallpaper": {
-        "image": "wallpapers/day.webp",
-        "fit": "fill"
-      }
+  "icons": {
+    "x": "icons/close.svg",
+    "minus": "icons/minimize.svg"
+  },
+  "apps": {
+    "files": "apps/files.svg",
+    "nodi.settings": "apps/settings.svg"
+  },
+  "cursors": {
+    "pointer": { "image": "cursors/pointer.png", "x": 6, "y": 2 }
+  },
+  "fonts": [
+    {
+      "family": "Paper Sans",
+      "file": "fonts/paper-sans.woff2",
+      "weight": "400 700",
+      "style": "normal"
     }
+  ],
+  "wallpaper": {
+    "image": "wallpapers/day.webp",
+    "fit": "fill"
   }
 }
 ```
@@ -335,7 +356,9 @@ Choosing **Theme** restores the theme's own value for that setting.
 
 `nodi plugin pack` and `nodi plugin dev` check:
 
-- manifest fields, theme keys, `name` and `mode`;
+- manifest fields, `themes.light` and `themes.dark` entries (`id`, `name`, `file`), uniqueness of
+  `id` across both arrays, and that each theme file exists, is at most 256 KiB and is valid JSON
+  with no unknown or duplicate fields;
 - every token name in `values` against Nodi's token registry, its type, `choice`/`list` values,
   `var()` target types and circular references (including cycles with default values);
 - safety rules on every string value (length, characters, balanced quotes/parentheses, allowed

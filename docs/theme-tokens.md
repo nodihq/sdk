@@ -2,9 +2,9 @@
 
 # Theme tokens
 
-This reference lists all 317 theme tokens supported by Nodi. Use a token name without the leading `--` inside a theme's `values` object in `manifest.json`. CSS custom properties in app pages and style sheets use the same name with `--` (for example, `accent` becomes `--accent`).
+This reference lists all 317 theme tokens supported by Nodi. Use a token name without the leading `--` inside a theme file's `values` object (for example, in `themes/light.json`). CSS custom properties in app pages and style sheets use the same name with `--` (for example, `accent` becomes `--accent`).
 
-See [Themes](themes.md) for how to write, test and package a theme, and [Default Theme](../examples/default-theme/README.md) for a complete manifest containing every token below.
+See [Themes](themes.md) for how to write, test and package a theme, and [Default Theme](../examples/default-theme/README.md) for a complete example package containing every token below.
 
 - `length` values are numbers in CSS pixels (`38` becomes `38px`).
 - `time` values are numbers in milliseconds (`120` becomes `120ms`).

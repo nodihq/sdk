@@ -124,9 +124,10 @@ See [a complete package](panel.md#a-desktop-button) and [what the permission all
 ### Themes
 
 Add `"themes"` at the top level to provide up to 32 light or dark themes for the Control Panel and
-apps. Theme keys follow the same identifier rules as window names. Each theme requires `name` and
-`mode` (`"light"` or `"dark"`) and may include `values`, `icons`, `apps`, `cursors`, `fonts` and
-`wallpaper`.
+apps. Group references under `"light"` and/or `"dark"` arrays, where each entry has `"id"`, `"name"`
+and `"file"` pointing to a `.json` theme file (at most 256 KiB, not `manifest.json`, and outside
+`native/`). Each theme file may include `values`, `icons`, `apps`, `cursors`, `fonts`, `wallpaper`
+and an optional ignored `"$schema"` string.
 
 Themes need no permissions. A theme-only package sets `"windows": {}` and `"backend": null`, omits
 `panel`, and appears in **Plugins → Themes** without an **Open** button or launcher icon.
@@ -161,7 +162,7 @@ token list.
 ## Zip files
 
 **Limits.** The zip has at most 64 MiB, its content 256 MiB, and with a native backend 512 MiB and 1 GiB. It
-has at most 2000 entries, the manifest 256 KiB and a `.wasm` file or WebAssembly backend 32 MiB.
+has at most 2000 entries, the manifest 256 KiB, each theme file 256 KiB and a `.wasm` file or WebAssembly backend 32 MiB.
 For a JavaScript backend, all `.js` files together have at most 32 MiB, including window code.
 
 Nodi checks the zip before asking for the admin password. It refuses these entries and archives.

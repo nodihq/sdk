@@ -1,16 +1,21 @@
 #!/usr/bin/env node
-// Generates docs/theme-tokens.md and examples/default-theme/manifest.json
+// Generates docs/theme-tokens.md, examples/default-theme/manifest.json,
+// examples/default-theme/themes/light.json, and examples/default-theme/themes/dark.json
 // from Nodi's web/sdk/tokens.json registry.
 //
 // Usage: node scripts/generate-theme-docs.mjs /path/to/nodi/web/sdk/tokens.json
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DOC_PATH = join(ROOT, 'docs', 'theme-tokens.md');
-const MANIFEST_PATH = join(ROOT, 'examples', 'default-theme', 'manifest.json');
+const EXAMPLE_DIR = join(ROOT, 'examples', 'default-theme');
+const MANIFEST_PATH = join(EXAMPLE_DIR, 'manifest.json');
+const THEMES_DIR = join(EXAMPLE_DIR, 'themes');
+const LIGHT_THEME_PATH = join(THEMES_DIR, 'light.json');
+const DARK_THEME_PATH = join(THEMES_DIR, 'dark.json');
 
 const SECTIONS = [
   {
@@ -333,9 +338,9 @@ function generateDocs(tokens, groups) {
     '',
     '# Theme tokens',
     '',
-    `This reference lists all ${count} theme tokens supported by Nodi. Use a token name without the leading \`--\` inside a theme's \`values\` object in \`manifest.json\`. CSS custom properties in app pages and style sheets use the same name with \`--\` (for example, \`accent\` becomes \`--accent\`).`,
+    `This reference lists all ${count} theme tokens supported by Nodi. Use a token name without the leading \`--\` inside a theme file's \`values\` object (for example, in \`themes/light.json\`). CSS custom properties in app pages and style sheets use the same name with \`--\` (for example, \`accent\` becomes \`--accent\`).`,
     '',
-    'See [Themes](themes.md) for how to write, test and package a theme, and [Default Theme](../examples/default-theme/README.md) for a complete manifest containing every token below.',
+    'See [Themes](themes.md) for how to write, test and package a theme, and [Default Theme](../examples/default-theme/README.md) for a complete example package containing every token below.',
     '',
     '- `length` values are numbers in CSS pixels (`38` becomes `38px`).',
     '- `time` values are numbers in milliseconds (`120` becomes `120ms`).',
@@ -373,7 +378,7 @@ function generateDocs(tokens, groups) {
   return lines.join('\n');
 }
 
-function generateDefaultThemeManifest(tokens) {
+function generateDefaultThemeFiles(tokens) {
   const lightValues = {};
   const darkValues = {};
 
@@ -386,7 +391,7 @@ function generateDefaultThemeManifest(tokens) {
     schema: 1,
     id: 'example.default-theme',
     name: 'Default Theme',
-    description: 'Complete reference manifest with every default Nodi theme token.',
+    description: 'Complete reference theme package with every default Nodi theme token.',
     version: '1.0.0',
     icon: 'icon.svg',
     windows: {},
@@ -398,20 +403,20 @@ function generateDefaultThemeManifest(tokens) {
       capabilities: [],
     },
     themes: {
-      light: {
-        name: 'Default Light',
-        mode: 'light',
-        values: lightValues,
-      },
-      dark: {
-        name: 'Default Dark',
-        mode: 'dark',
-        values: darkValues,
-      },
+      light: [
+        { id: 'light', name: 'Default Light', file: 'themes/light.json' },
+      ],
+      dark: [
+        { id: 'dark', name: 'Default Dark', file: 'themes/dark.json' },
+      ],
     },
   };
 
-  return JSON.stringify(manifest, null, 2) + '\n';
+  return {
+    manifest: JSON.stringify(manifest, null, 2) + '\n',
+    light: JSON.stringify({ values: lightValues }, null, 2) + '\n',
+    dark: JSON.stringify({ values: darkValues }, null, 2) + '\n',
+  };
 }
 
 function main() {
@@ -423,11 +428,15 @@ function main() {
   const absPath = resolve(tokensPath);
   const tokens = JSON.parse(readFileSync(absPath, 'utf8'));
   const groups = groupTokens(tokens);
+  const files = generateDefaultThemeFiles(tokens);
 
+  mkdirSync(THEMES_DIR, { recursive: true });
   writeFileSync(DOC_PATH, generateDocs(tokens, groups));
-  writeFileSync(MANIFEST_PATH, generateDefaultThemeManifest(tokens));
+  writeFileSync(MANIFEST_PATH, files.manifest);
+  writeFileSync(LIGHT_THEME_PATH, files.light);
+  writeFileSync(DARK_THEME_PATH, files.dark);
 
-  console.log(`Generated ${DOC_PATH} and ${MANIFEST_PATH} (${Object.keys(tokens).length} tokens).`);
+  console.log(`Generated ${DOC_PATH}, ${MANIFEST_PATH}, ${LIGHT_THEME_PATH}, and ${DARK_THEME_PATH} (${Object.keys(tokens).length} tokens).`);
 }
 
 main();

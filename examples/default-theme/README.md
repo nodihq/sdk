@@ -1,7 +1,8 @@
 # Default Theme
 
-This example contains Nodi's complete default theme in both light (`Default Light`) and dark
-(`Default Dark`) modes, with every supported token listed explicitly.
+This example contains Nodi's complete default theme in both light (`Default Light`, in
+`themes/light.json`) and dark (`Default Dark`, in `themes/dark.json`) modes, with every supported
+token listed explicitly.
 
 Use it as a reference to copy and edit. In your own theme, include only the tokens you want to
 change—any token you omit uses Nodi's default, and many tokens automatically follow base tokens

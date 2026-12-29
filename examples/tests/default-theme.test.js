@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const MANIFEST_PATH = join(ROOT, 'examples', 'default-theme', 'manifest.json');
+const EXAMPLE_DIR = join(ROOT, 'examples', 'default-theme');
+const MANIFEST_PATH = join(EXAMPLE_DIR, 'manifest.json');
 const DOC_PATH = join(ROOT, 'docs', 'theme-tokens.md');
 
 function parseDocTokens(markdown) {
@@ -17,7 +18,7 @@ function parseDocTokens(markdown) {
   return names;
 }
 
-test('default-theme manifest and theme-tokens.md list the same complete token set', () => {
+test('default-theme files and theme-tokens.md list the same complete token set', () => {
   const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
   const doc = readFileSync(DOC_PATH, 'utf8');
 
@@ -25,13 +26,22 @@ test('default-theme manifest and theme-tokens.md list the same complete token se
   assert.ok(docTokens.length > 0, 'theme-tokens.md must list tokens');
   assert.equal(new Set(docTokens).size, docTokens.length, 'theme-tokens.md must not duplicate tokens');
 
-  assert.ok(manifest.themes?.light?.values, 'default-theme must include a light theme');
-  assert.ok(manifest.themes?.dark?.values, 'default-theme must include a dark theme');
-  assert.equal(manifest.themes.light.mode, 'light');
-  assert.equal(manifest.themes.dark.mode, 'dark');
+  assert.deepEqual(manifest.themes, {
+    light: [{ id: 'light', name: 'Default Light', file: 'themes/light.json' }],
+    dark: [{ id: 'dark', name: 'Default Dark', file: 'themes/dark.json' }],
+  });
 
-  const lightTokens = Object.keys(manifest.themes.light.values);
-  const darkTokens = Object.keys(manifest.themes.dark.values);
+  const lightTheme = JSON.parse(readFileSync(join(EXAMPLE_DIR, manifest.themes.light[0].file), 'utf8'));
+  const darkTheme = JSON.parse(readFileSync(join(EXAMPLE_DIR, manifest.themes.dark[0].file), 'utf8'));
+
+  for (const [mode, theme] of [['light', lightTheme], ['dark', darkTheme]]) {
+    assert.equal(Object.hasOwn(theme, 'name'), false, `${mode} theme file must not include name`);
+    assert.equal(Object.hasOwn(theme, 'mode'), false, `${mode} theme file must not include mode`);
+    assert.ok(theme.values && typeof theme.values === 'object', `${mode} theme file must include values`);
+  }
+
+  const lightTokens = Object.keys(lightTheme.values);
+  const darkTokens = Object.keys(darkTheme.values);
 
   assert.deepEqual(
     [...lightTokens].sort(),
@@ -46,8 +56,8 @@ test('default-theme manifest and theme-tokens.md list the same complete token se
 
   // Neither mode should retain unsplit light-dark() wrappers.
   for (const [mode, values] of [
-    ['light', manifest.themes.light.values],
-    ['dark', manifest.themes.dark.values],
+    ['light', lightTheme.values],
+    ['dark', darkTheme.values],
   ]) {
     for (const [name, val] of Object.entries(values)) {
       if (typeof val === 'string') {

@@ -3,7 +3,8 @@
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(auto-fill, 96px);
-  grid-auto-rows: 88px;
+  grid-auto-rows: minmax(88px, auto);
+  align-content: start;
   gap: 8px;
   padding: 12px;
   overflow: auto;

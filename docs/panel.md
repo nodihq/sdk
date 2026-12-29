@@ -167,8 +167,8 @@ for (const entry of entries) {
 }
 ```
 
-Use the device's ID even for local files. To browse folders, list the chosen directory again.
-The built-in Files app does not take a folder path through `panel.apps.open`.
+Use the device's ID even for local files. To show a folder in Files, call
+[`panel.apps.openFolder({ device, path })`](panel-windows.md#apps).
 See [directory pages and byte names](system.md#metadata-and-changes), [file associations and path
 limits](files.md#opening-files) and [right-click menus](panel-desktop.md#menus).
 

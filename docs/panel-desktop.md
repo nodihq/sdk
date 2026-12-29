@@ -71,9 +71,10 @@ panel.menus.change('desktop', items => [
 - `panel.desktop.setWallpaper({ name, onUserChange? })` changes the shared setting and returns
   a promise for the save. Names are `mist`, `sand`, `meadow` and `paper`.
 - `panel.desktop.setWallpaper({ image, fit?, onUserChange? })` takes an image URL and changes
-  only this page. It returns nothing. Settings shows no built-in selection. There is no removal
-  handle. Set another wallpaper to replace it. Save a package path or choice and reapply it at
-  startup. `panel.data` shares that choice. Use local storage for a browser-only preference.
+  only this page. Settings shows no built-in selection. It returns a handle. `remove()` shows the
+  saved built-in wallpaper again and does nothing once another wallpaper has replaced the image.
+  Save a package path or choice and reapply it at startup. `panel.data` shares that choice.
+  Use local storage for a browser-only preference.
 - The most recent setter wins. If the user chooses a built-in wallpaper in Settings, even the
   previously saved one, the current `onUserChange()` runs once. A choice in another browser also
   counts. A plugin replacing a wallpaper does not call the displaced plugin's callback.

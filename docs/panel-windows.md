@@ -24,6 +24,9 @@ console.log(clock === panel.windows.get(clock.id));
   (even `{}`) to create another instance. A [key](windows.md#opening-windows) reuses an instance
   of that type with its original params. With a key, omitted or null params mean `{}`.
   The call throws for an unknown app or type, invalid params or key, or more than 50 windows per app.
+- `panel.apps.openFolder({ device, path })` opens a new Files window at a folder and returns its
+  handle like `open`. Use a device ID and a full [path](system.md#systemfiles) (string or `{ base64 }`).
+  The path stays on this page. Other browsers show the synced window at the device's home folder.
 
 ## Finding windows
 
@@ -62,6 +65,7 @@ created inside the callback separately.
 | `hidden` | Whether a panel plugin hid this group here. Independent of minimization. |
 | `moving` | True during a user's move or resize, including a shared edge resize. |
 | `tabs` | Ordered window IDs of the group, including this window. A lone window has `[win.id]`. |
+| `current` | Whether this is the current tab of its group, also while the group is hidden or minimized. A lone window gives `true`. |
 | `element`, `content` | The outer window element and its content area in the panel. For an app frame, use [injection](#scripts-in-apps) to work inside the app. |
 
 ## Window actions
@@ -98,7 +102,8 @@ restoring also clear placement. A single-window tab ignores `place`, `setBounds`
 
 **Virtual desktops.** Keep the active desktop local. Remember membership by window ID.
 Use `each` to apply it at startup and assign new windows. A move, hide or placement affects the
-whole group. Process one member per group and update all IDs in `tabs` when tabs join or split.
+whole group. Process the window whose `current` is true in each group and update all IDs in `tabs`
+when tabs join or split.
 Selecting a hidden window shows it, including from the launcher. Use `windows.subscribe` to
 follow that selection. Use `hidden` to tell this case from a minimized window or an inactive tab.
 

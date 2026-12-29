@@ -6,11 +6,13 @@
 | `internet` | Use the internet | `fetch` and WebSockets to the internet, see [Internet access](backends.md#internet-access) |
 | `local-network`, from `"local_network": true` | Use the local network of every device where the plugin runs: routers, printers and other devices there, and services on the device itself | `fetch` and WebSockets to local addresses |
 | `microphone` | Use the microphone in the browser | `nodi.microphone.open()` after a press in a window, see [Microphone](windows.md#microphone) |
+| `panel` | Change the control panel | See and change everything in app windows and do everything the user can do in the panel, including files and terminals while the admin is logged in. |
 | `system-access`, from `"system_access": "login"` | Use system access while the admin is logged in: files, terminals and commands on devices where it is on | `system.files` and `system.shell`, on devices where system access is on, as long as the admin is logged in on the device where the plugin runs |
 | `system-access-always`, from `"always"` | Use files, terminals and commands on all devices where System access is on, without an admin login | `system.files` and `system.shell` from any member device to any member device with System access on, under the call rules below |
 
-What a plugin computes, shows and stores needs no permission. There are no permissions for single
-operations or websites. The device where the plugin runs checks the operations in the manifest. The user approves the permissions above.
+Computing, displaying content in a plugin's own windows and storing plugin data need no permission.
+There are no permissions for single operations or websites. The device where the plugin runs checks
+the operations in the manifest. The user approves the permissions above.
 
 Nodi installs a plugin on all your devices. With `local_network` it can contact devices on each one's
 local network and services on that device itself, including services listening only on loopback.
@@ -18,6 +20,23 @@ Routers and printers often trust everyone on the same network. This is why `inte
 `local_network` are separate. Declare either or both. Neither requires System access or an admin
 login to make connections. Installation still asks for the admin password. Native plugins still
 need System access to run.
+
+## Changing the control panel
+
+`"panel": true` lets a [panel plugin](panel.md) run in the Control Panel page.
+**Only approve it for code you trust with everything you can do in the panel.**
+
+- It can read and change the contents of every app window. It can intercept data between apps and
+  Nodi, including terminal output and file contents.
+- It can obtain the credentials this browser uses to open the panel.
+- While the admin is logged in, it can use the panel's access to read and write files, use
+  terminals and run commands on devices with System access on.
+- The real admin input window is separate. Panel code cannot read or edit its contents.
+  It can draw a fake prompt or replace the popup with a fake page.
+
+The [plugin APIs](panel.md#data-and-files) check the plugin's declared permissions.
+Those checks do not limit what code running in the panel can do through the panel itself.
+See [how to start without panel plugins](panel.md#if-the-panel-stops-working).
 
 ## Calls
 
@@ -50,7 +69,7 @@ The same rule applies on each device along the chain.
 
 ## Missing login
 
-- For a window call blocked only by a missing local login, Nodi returns `passphrase_required` to the panel.
+- For a window or panel plugin call blocked only by a missing local login, Nodi returns `passphrase_required` to the panel.
   Nothing has been sent. The panel asks for a login and sends the call once if it succeeds.
 - For a backend request blocked only by a missing login, Nodi returns `login_required` and names the device. `Admin login required on laptop. Log in there and try again.`
   A backend may have already changed something, so **neither Nodi nor the panel sends the operation again**. The user logs in

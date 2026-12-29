@@ -1,7 +1,7 @@
 # Window SDK
 
 Import `connect` once per page. Link [the shared styles](ui.md) for the panel theme.
-Call `ready()` after the first drawing.
+Call `ready()` after the first drawing. To change the desktop or other apps' windows, see [Panel plugins](panel.md).
 
 ```js
 import { connect } from '/sdk/nodi.js';
@@ -25,7 +25,7 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.window.getSession()`, `setSession(value)` | One JSON value per window (up to 256 KiB), local to this browser tab. Survives reload in sessionStorage, never synced. Returns `null` when absent or unavailable. Setting `null` or removing the window here or elsewhere clears it. |
 | `nodi.window.onClose(fn)` | For `close: "ask"`, calls `fn()` when the user presses Close. Return `true` to remove the window or `false` to keep it. The answer for a single window is synchronous. See below for groups. Returns a function that unregisters the handler. |
 | `nodi.window.onNavigate(fn)` | Calls `fn('back')` or `fn('forward')` on release of a mouse side button. Returns a function that ends the subscription. |
-| `nodi.window.visible` | `false` while minimized, while another tab of the group is current or while the browser shows another tab. A window behind others is visible. |
+| `nodi.window.visible` | `false` when minimized or hidden by a panel plugin, when another tab of the group is current or when the browser shows another tab. A window behind others is visible. |
 | `nodi.window.selected` | `true` while this window is the selected one (and uncovered for a plugin window). |
 | `nodi.window.focus(element)` | Focuses `element` while this window is selected. Does nothing otherwise. |
 | `nodi.window.subscribe(fn)` | Calls `fn(visible)` after a change. |
@@ -41,7 +41,7 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.call(operation, input, options?)` | Calls an operation of this plugin's own backend on this device. Short for `nodi.devices.call` with `capability: 'plugin.<id>'`, `version: 1` and no `device`. `input` is required. `options` may contain only `resource`, `timeout`, `prompt` and `signal`. |
 | `nodi.page.get(key)`, `set(key, value)` | Values that all windows of this app on this page share. `null` removes one. They are in the memory of the panel only: not stored, not synced, not in the clipboard of the system, gone after a reload, and no other app can read them. |
 | `nodi.page.subscribe(fn)` | Calls `fn({ key, value })` when another window changed something, with `null` for what was removed. |
-| `nodi.menu.open({ x, y, items })` | Shows a menu that the panel draws, after the user asked for it. Resolves to the `id` of the chosen entry, or to `null`. See [Menus](interaction.md#menus). |
+| `nodi.menu.open({ x, y, items, files? })` | Shows a menu that the panel draws, after the user asked for it. Resolves to the `id` of the chosen entry, or to `null`. See [Menus](interaction.md#menus). |
 | `nodi.menu.openText({ x, y, text, editable })` | Shows the text menu under the same conditions. Resolves to the action and, for Paste, the text or a denial. Resolves to `null` without a choice. See [Menus](interaction.md#menus). |
 | `nodi.drag.source(element, options)` | Registers a drag source. `onStart` can include an `image` and a window to `open` on the desktop. Returns a function that ends registration. See [Dragging](interaction.md#dragging). |
 | `nodi.drag.target(element, options)` | Lets the user drop something on `element`. Returns a function that ends that. See [Dragging](interaction.md#dragging). |

@@ -1,7 +1,8 @@
 # Nodi SDK
 
 This repository contains the Go package for Nodi plugins, the plugin reference and three examples.
-JavaScript backends and window pages use the SDK that Nodi provides. They need no Go module.
+JavaScript backends, window pages and [panel plugins](docs/panel.md) use the SDK that Nodi provides.
+They need no Go module.
 
 Nodi itself has not been released yet. The API can change until version 1.0.
 
@@ -122,6 +123,7 @@ for the JavaScript tests.
 - [Go backend](docs/go.md)
 - [Data](docs/data.md)
 - [Window SDK](docs/windows.md)
+- [Panel plugins](docs/panel.md)
 - [Files](docs/files.md)
 - [Menus and dragging](docs/interaction.md)
 - [UI components and styles](docs/ui.md)

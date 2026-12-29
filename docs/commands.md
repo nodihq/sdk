@@ -69,6 +69,9 @@ Outside that box Nodi lists the ID, `Permissions` (`None` for no permissions), r
 New permissions are marked `New`. Choose `Allow and install`, then confirm with `Install` in the input window.
 The plugin is installed on every device, including devices that join later.
 
+For a [panel plugin](panel.md), refresh open panel pages after installation, upgrade, enable,
+disable or removal. If you cannot use the panel, [open it with panel plugins off](panel.md#if-the-panel-stops-working).
+
 When the package is native and System access is off here, the page shows
 `System access is off on this device.`
 
@@ -104,6 +107,11 @@ Installed Photos 1.2.0.
 permissions at the start, the same way as `install`, then the log and errors of the plugin. An installed plugin with
 the same ID is stopped on this device meanwhile. Its data and timers stay as they are, and it runs again when the
 command ends. Only one command at a time can develop a given ID.
+
+For a [panel plugin](panel.md), open the panel on the device running `dev`. When the panel says
+`Refresh to apply plugin changes.`, click **Refresh**. This also applies after editing only a script
+or style sheet, without changing the version. The panel does not reload itself. Refresh again
+after stopping `dev`. Look in **Plugins** and the browser console for errors on this page.
 
 - It watches the directory by file size, modification time and mode, and packs the directory after about 300 ms
   without a change. It skips the same names as `pack`, and a file written under a temporary name and renamed is seen.

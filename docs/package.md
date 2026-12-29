@@ -1,6 +1,6 @@
 # Package and manifest
 
-A plugin is one zip file with windows for the Nodi Control Panel, a backend or both. Use
+A plugin is one zip file. It can include windows, a backend and a [panel script](panel.md) in any combination. Use
 [`nodi plugin pack`](commands.md#commands) to check the package.
 A sandboxed backend uses JavaScript or WebAssembly. A [native plugin](native.md) uses a program built with the Go SDK and runs with the rights of the user who runs Nodi.
 
@@ -71,7 +71,7 @@ For a plugin with windows, use a `windows` object like this one.
 ### Top-level fields
 
 Unknown and duplicate fields are refused. Set `backend` to `null` for a plugin without a backend
-and `windows` to `{}` for a plugin without windows. At least one backend or window is required.
+and `windows` to `{}` for a plugin without windows. Include at least one window, a backend or `panel`.
 
 - Set `schema` to `1`. It covers the manifest and the SDK. A package with a higher schema is refused with the advice to update Nodi.
 - `id` is 1 to 64 bytes. Use words of lower-case letters, digits and hyphens that start with a letter, joined by dots.
@@ -109,9 +109,19 @@ and `windows` to `{}` for a plugin without windows. At least one backend or wind
 - Use `"ports": {}` for no ports. An output has a `type`. An input has a nonempty `accepts` list of types.
   Both have a nonblank `label` of at most 100 characters. See [Ports](windows.md#ports).
 
+### Panel
+
+Add `"panel": { "script": "panel.js", "style": "panel.css" }` at the top level to run code
+in the Control Panel page. `script` is a required `.js` module. `style` is an optional `.css` file.
+Both paths start at the package root and must name files in the zip. Leave out the leading slash.
+Neither path may contain `#`. Keep both outside `native/` in a native plugin.
+
+Set `"panel": true` inside `permissions` too. Without it Nodi refuses the package.
+See [a complete package](panel.md#a-desktop-button) and [what the permission allows](permissions.md#changing-the-control-panel).
+
 ### Permissions
 
-- `local_network` and `microphone` are optional booleans and default to `false`. All other fields in `permissions` are required.
+- `local_network`, `microphone` and `panel` are optional booleans and default to `false`. All other fields in `permissions` are required.
 - Set `system_access` to `none`, `login` or `always`.
 - `permissions.capabilities` lists what the plugin calls. Its entries must agree with the permissions the user
   sees. `system.info` and `system.metrics` need `devices`. `system.files` and `system.shell` need `system_access`.

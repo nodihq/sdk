@@ -5,7 +5,7 @@ Use only what the user drops on your window and only for actions your plugin may
 
 ## Menus
 
-`nodi.menu.open({ x, y, items })` resolves to the `id` of the chosen entry, or to `null`. `x` and `y` are those of the event
+`nodi.menu.open({ x, y, items, files? })` resolves to the `id` of the chosen entry, or to `null`. `x` and `y` are those of the event
 `contextmenu`, whose default the app prevents, in pixels of its own page. For a menu that a key opened, the app gives the place of what has the
 focus: browsers give different ones. A place outside of the frame is moved to its nearest edge.
 
@@ -27,6 +27,11 @@ focus: browsers give different ones. A place outside of the frame is moved to it
   its title bar. The layer also keeps the menu of the browser away.
 - An app that takes the focus while the menu is open ends it. The panel does not take the focus back then.
 
+**File menus.** Include `files` to let [panel plugins](panel-desktop.md#menus) change a file menu.
+Pass an array of `{ device, path, dir }` for the selection, or `[]` for empty space. Use the device ID,
+a full [path](system.md#systemfiles) (string or `{ base64 }`) and a boolean for `dir`.
+Omit `files` for other menus. Choosing a panel plugin's action returns `null` to the app.
+
 **Text menus.** The SDK handles `contextmenu` unless the app has already prevented its default action. It opens a text menu
 in a text field or on selected text and suppresses the browser menu elsewhere. In Firefox, Shift with the right mouse button opens the browser's menu.
 
@@ -47,7 +52,7 @@ closes without a choice. The window stays open. After a choice, focus returns to
 
 ## Dragging
 
-Use the SDK for dragging between windows.
+Use the SDK for dragging between windows. For desktop elements, see [Dragging in panel plugins](panel.md#dragging).
 
 ```js
 nodi.drag.source(row, {

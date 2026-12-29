@@ -88,6 +88,8 @@ expires when the page connection goes.
 
 ## Dropped files
 
+[Panel plugins](panel.md#dragging) can also read or copy files dropped on their own targets.
+
 `nodi.files.dropped(files)` takes the 32-hexadecimal ID from `onDrop` or a
 `{ open: [{ dropped }] }` window argument and returns an async iterable:
 

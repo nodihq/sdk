@@ -91,7 +91,7 @@ Every theme requires:
   themes in the **Dark theme** slot, so a package can provide a matching pair (or several variants).
 
 Every other field (`values`, `icons`, `apps`, `cursors`, `fonts`, `wallpaper`) is optional. Any token
-omitted from `values` keeps Nodi's default.
+omitted from `values` keeps Nodi's default, and a value equal to that default counts as omitted.
 
 Many component tokens derive from base tokens through `var()` references. For example, changing
 `accent` automatically updates primary buttons, selected rows, focus indicators, switches, sliders,
@@ -142,8 +142,10 @@ another CSS token with `var(--name)`:
 
 `titlebar-buttons` sets whether window buttons sit on the `"left"` or `"right"`. If you set
 `titlebar-buttons` to `"left"` and omit `titlebar-controls`, Nodi orders the buttons
-`["close", "minimize", "maximize"]`. If you set `titlebar-controls` explicitly, Nodi shows only the
-listed buttons in that exact order regardless of side.
+`["close", "minimize", "maximize"]`. If you set `titlebar-controls`, Nodi shows only the listed
+buttons in that exact order, with one exception: if your theme keeps the buttons on the right in the
+default order and the user moves them to the left in Settings, they become
+`["close", "minimize", "maximize"]`.
 
 ### Rejected syntax
 

@@ -34,7 +34,8 @@ When a local package needs preparation, the plugin shows `preparing` while Nodi 
 version. A backend that starts on activation reaches `ready` after startup.
 
 With `--json`, `list` gives `id`, `name`, `description`, `author`, `category`, `needs`, `icon`, `readme`,
-`version`, `hash`, `package`, `enabled`, `native`, `permissions`, `uses`, `state`, `error` and (when declared) `themes` for each plugin.
+`version`, `hash`, `package`, `enabled`, `native`, `permissions`, `uses`, `state`, `error` and (when declared) `themes`
+(an array of `{ id, name, mode }` objects, `light` first then `dark` in manifest array order) for each plugin.
 `native` is true for a native plugin. `package` is the hash served by this device, or empty when the package is unavailable
 or the plugin is disabled. `pack` gives `{ file, hash, size }`, `install` gives the offer, and the other commands give `{}`.
 
@@ -97,7 +98,7 @@ Installed Photos 1.2.0.
 - An upgrade begins with `Replaces Photos 1.1.0.` and marks what is new: `Permissions (new)`. An older version says `Replaces the newer Photos 1.3.0.`
   Other content under the same number says `Replaces Photos 1.2.0, which has the same version but other content.`
 - Without permissions it says `Permissions        none`.
-- When the package declares [themes](themes.md), `From the plugin:` includes a `Themes:` line listing each theme's name and mode (for example, `Themes: Paper Day (light), Paper Night (dark)`).
+- When the package declares [themes](themes.md), `From the plugin:` includes a `Themes:` line listing each theme's name and mode, `light` first and then `dark` in manifest array order (for example, `Themes: Paper Day (light), Paper Night (dark)`).
 - A native plugin's permissions include `do everything that you can on devices where System access is on`. The CLI also
   shows `Needs` when the plugin declares requirements and `System access is off on this device.` when the local switch is off.
 - `-p` supplies the admin password and prints the same summary. With `--json` the output is the offer.

@@ -145,6 +145,7 @@ To list files on the desktop, set `devices` to `true`, `system_access` to `"logi
 `capabilities` to `[{ "name": "system.files", "version": 1, "operations": ["list"] }]`.
 Turn on System access on the target device. This example lists the first page of a `Documents`
 folder under the local home directory. Double-click a file to open it. Use a directory that exists.
+An installed app must list the file's extension in [`opens`](package.md#windows). Otherwise `files.open` returns `null`.
 
 ```js
 const { id: device } = (await panel.devices.list()).find(d => d.self);
@@ -204,6 +205,9 @@ const stopTarget = panel.drag.target(target, {
   plugin and does not refer to a window.
 - A registered target whose `accepts` omits the type lets the panel check what's underneath.
   Returning `null` from `onOver` declines a drop on a matching target.
+- Files uses the type `files/entries` with the value `{ device, paths }`. Offer or accept the same to exchange
+  files with it. Before copying, check [`from.files`](interaction.md#dragging), then call
+  [`panel.devices.copy`](files.md#copies) with `from: { device, paths }`.
 - For `browser-files`, only the recipient of that drop can use its ID. Use
   [`panel.files.dropped(value.files)`](files.md#dropped-files) to read it or
   [`panel.devices.copy`](files.md#copies) with `from: { files: value.files }` to copy it.

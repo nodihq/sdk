@@ -91,6 +91,7 @@ and `windows` to `{}` for a plugin without windows. Include at least one window,
 
 - A plugin with windows has a `main` type. The launcher opens it. Window and port names have 1 to 64 lowercase
   letters, digits, underscores or hyphens. Start and end with a letter or digit.
+- `page`, `size`, `minSize`, `multiple` and `ports` are required.
 - `page` names a file in the package without `#`. Keep it outside `native/` in a native plugin.
 - `size` and `minSize` are positive finite widths and heights in CSS pixels. The minimum cannot exceed the size.
 - Set `multiple` to allow more windows of that type with their own `params`.

@@ -7,13 +7,13 @@ Each backend runs in its own process. Nodi starts it for a call, event or timer.
 
 - Nodi keeps timers and queues calls and events until the process is ready.
 - An active call, event, unanswered request or open two-way call keeps the backend running.
-- Set `always_running` to keep the backend running when idle.
+- Set `alwaysRunning` to keep the backend running when idle.
 - Before an orderly stop a sandboxed backend gets `stop` and 2 seconds. Only an idle stop allows requests
   during `stop`. Disabling, removing or upgrading the plugin or stopping Nodi refuses them.
 
 Keep persistent state in [Data](data.md).
 Disabling, removing or upgrading a plugin stops its backend. A device waiting for the new package cannot
-run the old version. Calls to the unavailable plugin there get `not_found`. Calls wait during compilation.
+run the old version. Calls to the unavailable plugin there get `NOT_FOUND`. Calls wait during compilation.
 If a device would have less than 256 MiB free after receiving a package, `nodi plugin list` shows an error.
 A device removed from the network stops all plugins.
 
@@ -36,14 +36,14 @@ and [Go](go.md) for the APIs and [Native plugins](native.md) for the exceptions.
 
 ## Failures
 
-When a process ends unexpectedly, its calls end with `unavailable` and the message
+When a process ends unexpectedly, its calls end with `UNAVAILABLE` and the message
 `the plugin stopped; the operation may have run`. Nodi never repeats these calls. It waits 1 second before restarting, then doubles the delay up to 5 minutes.
 After 5 failures in 10 minutes, the plugin stops restarting on this device. See the reason in
 `nodi plugin list` or the panel. `Try again` restarts the plugin here and clears the count without a
 password. A new version, a Nodi restart or 10 minutes without a failure also clears the count.
 
 A new package of a plugin that runs from a directory stops the old process, and calls in progress end with
-`unavailable`, as in an upgrade. Each rebuild starts with a fresh failure count. A native plugin run from a directory
+`UNAVAILABLE`, as in an upgrade. Each rebuild starts with a fresh failure count. A native plugin run from a directory
 does not use the system access switch.
 
 ## WebAssembly
@@ -67,7 +67,7 @@ A backend timeout is in milliseconds. It defaults to 30000, also for 0, and has 
 It is shortened to the time left for the calling operation. For an open connection it applies only through
 the start. A call without a deadline can still be canceled.
 
-A plugin handles at most 64 calls and 64 requests at once. Further calls or requests get `busy`. An event
+A plugin handles at most 64 calls and 64 requests at once. Further calls or requests get `BUSY`. An event
 or timer counts as a call and waits for a free place. Nodi stops a plugin that leaves 16,384 answers unread.
 At most 8 calls to each other device can be in progress at once. The rest wait in order and the waiting
 time counts toward the timeout. Local calls do not count toward this limit. Two-way calls and file requests
@@ -124,42 +124,62 @@ An open panel shows a desktop notification even when the target window is open. 
 if the window already showed the same notice. Each device keeps the latest 20 per plugin and syncs
 them on reconnection. Opening a panel adds missed notifications to its unread history without
 popping them up. See [Notifications](ui.md#notifications) for browser behavior.
-Invalid fields give `bad_request`. If synchronized storage is unavailable, the request gives `unavailable`.
+Invalid fields give `BAD_REQUEST`. If synchronized storage is unavailable, the request gives `UNAVAILABLE`.
 
 ## Logging and errors
 
 Use `debug`, `info`, `warn` or `error`. The SDK truncates text to 4 KiB and does not wait for an answer. Log calls do not use ordinary request slots.
-Nodi drops lines above 100 per minute. A handler error or panic gives `failed` for that call.
+Nodi drops lines above 100 per minute. An unclassified handler error or panic gives `FAILED` for that call.
 Check the error code instead of comparing messages.
 
-Nodi uses these error codes. `bad_request`, `denied`, `not_found`, `invalid_input`, `timeout`,
-`canceled`, `busy`, `too_large`, `unavailable`, `system_access_off`, `login_required`, `failed` or `internal`. Use `message` for diagnostics and write your own text for users.
+## Error codes
+
+Compare `error.code` with a member of `ErrorCode` in JavaScript. Import it from `/sdk/nodi.js`
+in a window or from `nodi` in a backend. In Go, compare `(*nodi.Error).Code` with a string
+constant such as `nodi.CodeNotFound`. Use the message for diagnostics and write your own
+text for users.
+
+| Code | JavaScript | Go | Meaning |
+|---|---|---|---|
+| `BAD_REQUEST` | `ErrorCode.BAD_REQUEST` | `nodi.CodeBadRequest` | The request is malformed. |
+| `DENIED` | `ErrorCode.DENIED` | `nodi.CodeDenied` | The caller lacks permission or a required user action. |
+| `NOT_FOUND` | `ErrorCode.NOT_FOUND` | `nodi.CodeNotFound` | The requested resource does not exist. |
+| `INVALID_INPUT` | `ErrorCode.INVALID_INPUT` | `nodi.CodeInvalidInput` | The operation cannot accept this input. |
+| `TIMEOUT` | `ErrorCode.TIMEOUT` | `nodi.CodeTimeout` | The time limit expired. |
+| `CANCELED` | `ErrorCode.CANCELED` | `nodi.CodeCanceled` | The caller or user canceled the request. |
+| `BUSY` | `ErrorCode.BUSY` | `nodi.CodeBusy` | A concurrency limit was reached. |
+| `TOO_LARGE` | `ErrorCode.TOO_LARGE` | `nodi.CodeTooLarge` | The request or result exceeds a size limit. |
+| `UNAVAILABLE` | `ErrorCode.UNAVAILABLE` | `nodi.CodeUnavailable` | The device, service or connection is unavailable. |
+| `SYSTEM_ACCESS_OFF` | `ErrorCode.SYSTEM_ACCESS_OFF` | `nodi.CodeSystemAccessOff` | System access is off on the target device. |
+| `LOGIN_REQUIRED` | `ErrorCode.LOGIN_REQUIRED` | `nodi.CodeLoginRequired` | A backend request needs an admin login. |
+| `FAILED` | `ErrorCode.FAILED` | `nodi.CodeFailed` | The operation ran and reported a failure. |
+| `INTERNAL` | `ErrorCode.INTERNAL` | `nodi.CodeInternal` | Nodi encountered an internal fault. |
 
 ## Internet access
 
 Both `fetch` and WebSockets use the [permissions](permissions.md) of the backend. Use an address with
 a host and no user information. Nodi connects directly, ignoring proxy settings. It checks the actual
 destination after name resolution, just before connecting. Each redirect gets a fresh check.
-A destination without the corresponding permission gives `denied`.
+A destination without the corresponding permission gives `DENIED`.
 
-- `local_network` covers IPv4 ranges 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10 and
+- `localNetwork` covers IPv4 ranges 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10 and
   127.0.0.0/8, and IPv6 ranges ::1, fc00::/7 and fe80::/10. It also covers this device's own addresses
   and public IPv6 addresses on its local networks. Nodi reads the interfaces at each connection and uses
   the shorter of the interface prefix and /64. A printer at home can have a public IPv6 address.
 - Neither permission allows 0.0.0.0/8, 169.254.0.0/16, 192.0.0.0/24, 224.0.0.0/4 or 240.0.0.0/4.
   Nodi also blocks the cloud metadata addresses 100.100.100.200, fd00:ec2::254 and fd20:ce::254
-  even with `local_network`. Nonlocal IPv6 addresses must be in 2000::/3 and outside 2001::/32
+  even with `localNetwork`. Nonlocal IPv6 addresses must be in 2000::/3 and outside 2001::/32
   and 2002::/16.
 - `internet` covers the remaining addresses, including 198.18.0.0/15, which some proxies return
   for public host names. For IPv4-mapped addresses and 64:ff9b::/96, the embedded IPv4 address decides.
 
 For a local device with a self-signed certificate you can set `insecure: true` (`Insecure: true` in Go).
 This skips certificate verification. Use it only when you trust the network. The request then needs
-`local_network` and cannot reach the internet, even on a redirect or with `internet`.
+`localNetwork` and cannot reach the internet, even on a redirect or with `internet`.
 
 Nodi sends `User-Agent: nodi` unless you set the header yourself. It sets `Host`, `Content-Length`,
 `Transfer-Encoding`, `Connection`, `Proxy-Connection`, `Keep-Alive`, `Upgrade`, `Trailer` and `TE`.
-Supplying any of these gives `bad_request`.
+Supplying any of these gives `BAD_REQUEST`.
 
 ### HTTP
 
@@ -173,17 +193,17 @@ ends. More requests wait in order. Nodi follows up to ten redirects. It drops `A
 ### WebSockets
 
 Use `ws` or `wss`. You can set `Origin` and offer subprotocols. Leave `Sec-WebSocket-*` headers to Nodi.
-Nodi follows no redirects. The handshake times out after 30 seconds with `timeout`. An HTTP refusal gives
-`failed` with the status code. See [JavaScript](javascript.md#websockets) and [Go](go.md#websockets).
+Nodi follows no redirects. The handshake times out after 30 seconds with `TIMEOUT`. An HTTP refusal gives
+`FAILED` with the status code. See [JavaScript](javascript.md#websockets) and [Go](go.md#websockets).
 
 A plugin can have 32 connections, including handshakes. They count toward the 64 ordinary requests
-and leave all eight HTTP places free. An extra connection gets `busy` immediately. An open connection
+and leave all eight HTTP places free. An extra connection gets `BUSY` immediately. An open connection
 keeps the backend running. Each text or binary message can have up to 8 MiB, including in the sending
-direction. A larger message gives `too_large` and disconnects.
+direction. A larger message gives `TOO_LARGE` and disconnects.
 
 Nodi sends a ping every 30 seconds. After 75 seconds without a reply or other traffic it reports a lost
 connection. Waiting for the plugin to read does not count. If the peer closes normally you can read its
-code and reason. A lost connection gives `failed`. Your plugin decides when to reconnect.
+code and reason. A lost connection gives `FAILED`. Your plugin decides when to reconnect.
 Closing waits up to five seconds for a reply. Canceling the call or context disconnects immediately.
 A connection opened for a call ends with the call. For a connection that outlives a call, use
 `nodi.background` in JavaScript or `context.Background()` in Go.

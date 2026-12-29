@@ -20,7 +20,7 @@ Registration returns an error for an empty name, a nil handler or a duplicate re
 
 Pass the handler's context to requests. See [Backends](backends.md) for limits, events, timers and errors,
 and [System capabilities](system.md) for device information, files and commands.
-A `*nodi.Error` has `Code` and `Message`.
+A `*nodi.Error` has `Code` and `Message`. See the [error code table](backends.md#error-codes).
 
 | Call | Result |
 |---|---|
@@ -37,8 +37,8 @@ A `*nodi.Error` has `Code` and `Message`.
 | `nodi.Notices.Show(ctx, nodi.Notice{Kind: "done", Text: "Backup complete"})` | Post a [notification](backends.md#notifications). Returns an error on failure. Optional fields are `Window`, `Params`, `Key` and `ID`. |
 | `nodi.Timers.Set(ctx, name, spec)` | Set a timer with `nodi.TimerSpec{At: timeValue}` or `nodi.TimerSpec{Every: duration}`. |
 | `nodi.Timers.Remove(ctx, name)`, `nodi.Timers.List(ctx)` | Remove a timer or list `nodi.Timer` values with `Name` and `At` or `EveryMS`. |
-| `nodi.Fetch(ctx, url, options)` | `nodi.FetchResponse` and a readable `*nodi.Stream`. Needs `internet` or `local_network`. |
-| `nodi.OpenWebSocket(ctx, url, options)` | A [`*nodi.WebSocket`](#websockets). Needs `internet` or `local_network`. |
+| `nodi.Fetch(ctx, url, options)` | `nodi.FetchResponse` and a readable `*nodi.Stream`. Needs `internet` or `localNetwork`. |
+| `nodi.OpenWebSocket(ctx, url, options)` | A [`*nodi.WebSocket`](#websockets). Needs `internet` or `localNetwork`. |
 | `nodi.Hash(ctx, algorithm, src)` | Digest bytes from an `io.Reader`. Use `sha256`, `sha1` or `md5`. A nil reader is empty input. |
 | `nodi.Log(ctx, level, text)` | Log a line even after cancellation. |
 | `nodi.Sleep(ctx, ms)` | Wait for Nodi to wake the backend. |
@@ -75,7 +75,7 @@ See [Internet access](backends.md#internet-access).
 - `ws.Close(code, reason)` closes both directions. Use `ws.Close(1000, "")` for a normal close.
 
 Retry after three seconds if opening fails or the connection drops. Stop on a normal close,
-cancellation, `denied` or `bad_request`. Use `context.Background()` for a listener that runs
+cancellation, `DENIED` or `BAD_REQUEST`. Use `context.Background()` for a listener that runs
 independently of any one call.
 
 ```go
@@ -94,7 +94,7 @@ func listen(ctx context.Context, receive func(nodi.MessageType, []byte)) error {
             return nil
         }
         var e *nodi.Error
-        if !errors.As(err, &e) || e.Code == "denied" || e.Code == "bad_request" || e.Code == "canceled" {
+        if !errors.As(err, &e) || e.Code == nodi.CodeDenied || e.Code == nodi.CodeBadRequest || e.Code == nodi.CodeCanceled {
             return err
         }
         if err := nodi.Sleep(ctx, 3000); err != nil {

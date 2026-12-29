@@ -58,7 +58,7 @@ wait for confirmation. A new one replaces it. The old offer then gives
 `the package is no longer available. Choose the file again.`
 
 A package waits for up to 10 minutes. A wrong password keeps it for another try. An upload with no data
-for 30 seconds ends. A second upload at the same time gives `busy`.
+for 30 seconds ends. A second upload at the same time gives `BUSY`.
 
 Open `Plugins` from the launcher to see built-in apps and installed plugins. `Install plugin`, `Enable`, `Disable` and
 `Remove` open the admin dialog. The password is entered in its small input window. `Try again` retries a failed plugin locally without an admin password.
@@ -119,10 +119,12 @@ after stopping `dev`. Look in **Plugins** and the browser console for errors on 
   without a change. It skips the same names as `pack`, and a file written under a temporary name and renamed is seen.
   The next scan waits at least 150 ms and at least ten times as long as the previous scan took.
   A failed build prints an error and the previous version keeps running. Fixing them starts a new version
-  without the failure count of earlier attempts. Calls in progress end with `unavailable`.
+  without the failure count of earlier attempts. Calls in progress end with `UNAVAILABLE`.
 - Other devices do not see the development plugin. Its calls to them go out as calls of this
-  device, and need an admin login here. A window gets `passphrase_required` and a
-  backend `login_required`. `dev` asks for a login if the manifest has permissions and there is none, at the start or
+  device, and need an admin login here. For a window call the panel prompts for login and retries
+  once after login. If prompts are disabled or the retry still needs a login, the window gets
+  `DENIED`. Canceling the dialog gives `CANCELED`. A backend gets `LOGIN_REQUIRED`.
+  See [Missing login](permissions.md#missing-login). `dev` asks for a login if the manifest has permissions and there is none, at the start or
   on a rebuild. On this device the permissions of the manifest hold as if it were installed.
 - When a rebuild adds permissions, it prints them and starts the new version at once.
 - A change of the manifest ID ends the old connection and starts a new one with the new ID.
@@ -130,11 +132,11 @@ after stopping `dev`. Look in **Plugins** and the browser console for errors on 
 - Development data is kept across rebuilds in one session and deleted when the command ends (see [Data](data.md)).
 - A log line keeps its newlines. Following lines are indented by two spaces. Tabs, carriage returns and other control
   characters, including direction controls, are escaped.
-- With `--json`, each update is one line `{ id, name, version, hash, new_permissions }`, each log line is one line
+- With `--json`, each update is one line `{ id, name, version, hash, newPermissions }`, each log line is one line
   `{ plugin, level, text }`, and errors go to standard error with a code and message. An update line is printed at the
   start and when a rebuild adds permissions.
 
-Calls from another device to the development plugin get `unavailable`. For calls that start here,
+Calls from another device to the development plugin get `UNAVAILABLE`. For calls that start here,
 Nodi checks the whole chain against the development permissions before sending a call to another device.
 The target sees a call from this device with its admin login. If an incoming chain names the plugin,
 the installed version's permissions apply.

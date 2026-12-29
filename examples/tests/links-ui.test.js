@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { ErrorCode } from './sdk.js';
+import { TEXT } from '../links/ui/text.js';
 
-import {
+const {
   checkInputUrl,
   createLinkRow,
   createLinkStore,
@@ -12,8 +14,7 @@ import {
   safeOpenUrl,
   sortLinks,
   validateLinkRecord,
-} from '../links/ui/model.js';
-import { TEXT } from '../links/ui/text.js';
+} = await import('../links/ui/model.js');
 
 const GOOD_KEY_1 = 'link.' + 'a'.repeat(64);
 const GOOD_KEY_2 = 'link.' + 'b'.repeat(64);
@@ -239,9 +240,9 @@ describe('Saved Links UI model', () => {
     assert.equal(row2.children[1].children[1].children[0].textContent, TEXT.actions.copied);
 
     // Error mapping.
-    assert.equal(describeActionError('too_large', 'add'), TEXT.status.full);
-    assert.equal(describeActionError('failed', 'add'), TEXT.status.cannotAdd);
-    assert.equal(describeActionError('failed', 'remove'), TEXT.status.cannotRemove);
+    assert.equal(describeActionError(ErrorCode.TOO_LARGE, 'add'), TEXT.status.full);
+    assert.equal(describeActionError(ErrorCode.FAILED, 'add'), TEXT.status.cannotAdd);
+    assert.equal(describeActionError(ErrorCode.FAILED, 'remove'), TEXT.status.cannotRemove);
 
     // Saved time: includes year for prior year, omits year for current year, uses h23 (00:00 at midnight).
     const now2026 = Date.parse('2026-12-26T12:00:00Z');

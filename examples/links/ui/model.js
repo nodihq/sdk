@@ -2,6 +2,7 @@
 // URL scheme checking, race-free initial loading, sorting, focus recovery,
 // local time formatting, and safe row population.
 
+import { ErrorCode } from '/sdk/nodi.js';
 import { TEXT } from './text.js';
 
 export const MAX_URL_BYTES = 2048;
@@ -230,11 +231,11 @@ export function formatSavedTime(savedMs, { locale = 'en-US', timeZone, nowMs = D
  */
 export function describeActionError(code, action) {
   switch (code) {
-    case 'too_large':
+    case ErrorCode.TOO_LARGE:
       return TEXT.status.full;
-    case 'timeout':
+    case ErrorCode.TIMEOUT:
       return TEXT.status.timeout;
-    case 'unavailable':
+    case ErrorCode.UNAVAILABLE:
       return TEXT.status.unavailable;
     default:
       return action === 'add' ? TEXT.status.cannotAdd : TEXT.status.cannotRemove;

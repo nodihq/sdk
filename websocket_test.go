@@ -92,7 +92,7 @@ func TestWebSocketBadSegment(t *testing.T) {
 			current.dispatch(envelope{Type: "bytes", Stream: ws.stream.name, Data: part})
 			_, _, err := ws.Read()
 			var e *Error
-			if !errors.As(err, &e) || e.Code != "bad_request" {
+			if !errors.As(err, &e) || e.Code != CodeBadRequest {
 				t.Fatal(err)
 			}
 			var m envelope

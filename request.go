@@ -32,10 +32,10 @@ func (e *engine) begin(ctx context.Context, method string, params any, in, out b
 		return nil, ctx.Err()
 	}
 	if e.next >= maxID {
-		return nil, &Error{Code: "busy", Message: "request numbers exhausted"}
+		return nil, &Error{Code: CodeBusy, Message: "request numbers exhausted"}
 	}
 	if method == "sleep" && e.sleeps >= 256 || method != "sleep" && method != "log" && e.ordinary >= 64 {
-		return nil, &Error{Code: "busy", Message: "too many requests"}
+		return nil, &Error{Code: CodeBusy, Message: "too many requests"}
 	}
 	e.next++
 	r := &request{number: e.next, call: call, method: method, ready: make(chan struct{})}

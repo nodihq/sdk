@@ -30,7 +30,7 @@ type envelope struct {
 	Input     json.RawMessage `json:"input,omitempty"`
 	Caller    Caller          `json:"caller,omitempty"`
 	Resource  string          `json:"resource,omitempty"`
-	TwoWay    bool            `json:"two_way,omitempty"`
+	TwoWay    bool            `json:"twoWay,omitempty"`
 	Name      string          `json:"name,omitempty"`
 	Timer     bool            `json:"timer,omitempty"`
 	Output    json.RawMessage `json:"output,omitempty"`
@@ -39,6 +39,23 @@ type envelope struct {
 	Data      []byte          `json:"data,omitempty"`
 	Bytes     uint64          `json:"bytes,omitempty"`
 }
+
+// Error codes returned by Nodi.
+const (
+	CodeBadRequest      string = "BAD_REQUEST"
+	CodeDenied          string = "DENIED"
+	CodeNotFound        string = "NOT_FOUND"
+	CodeInvalidInput    string = "INVALID_INPUT"
+	CodeTimeout         string = "TIMEOUT"
+	CodeCanceled        string = "CANCELED"
+	CodeBusy            string = "BUSY"
+	CodeTooLarge        string = "TOO_LARGE"
+	CodeUnavailable     string = "UNAVAILABLE"
+	CodeSystemAccessOff string = "SYSTEM_ACCESS_OFF"
+	CodeLoginRequired   string = "LOGIN_REQUIRED"
+	CodeFailed          string = "FAILED"
+	CodeInternal        string = "INTERNAL"
+)
 
 // Error carries the code and text of a failed request.
 type Error struct {
@@ -221,7 +238,7 @@ func send(v any) error {
 	}
 	data := bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
 	if len(data) > maxMessage {
-		return &Error{Code: "too_large", Message: "message is too large"}
+		return &Error{Code: CodeTooLarge, Message: "message is too large"}
 	}
 	hostSend(data)
 	progress++
@@ -317,7 +334,7 @@ func (e *engine) handle(ctx context.Context, c *invocation, m envelope, in Invoc
 	if err != nil {
 		var failure *Error
 		if !errors.As(err, &failure) {
-			failure = &Error{Code: "failed", Message: truncate(err.Error(), 4096)}
+			failure = &Error{Code: CodeFailed, Message: truncate(err.Error(), 4096)}
 		}
 		reply["error"] = failure
 	} else {
@@ -327,7 +344,7 @@ func (e *engine) handle(ctx context.Context, c *invocation, m envelope, in Invoc
 		reply["output"] = out
 	}
 	if err := send(reply); err != nil {
-		send(map[string]any{"type": "done", "call": c.number, "error": &Error{Code: "failed", Message: "invalid output"}})
+		send(map[string]any{"type": "done", "call": c.number, "error": &Error{Code: CodeFailed, Message: "invalid output"}})
 	}
 }
 

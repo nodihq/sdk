@@ -16,7 +16,7 @@ Start in an empty directory. Keep the plugin files in `echo/` so the zip goes ou
 
 ```sh
 go mod init example.com/echo
-go get github.com/nodihq/sdk@v0.2.0
+go get github.com/nodihq/sdk@v0.3.0
 mkdir echo
 ```
 
@@ -24,6 +24,7 @@ Save this as `echo/manifest.json`.
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "example.echo",
   "name": "Echo",
@@ -34,21 +35,21 @@ Save this as `echo/manifest.json`.
   "permissions": {
     "devices": false,
     "internet": false,
-    "system_access": "none",
+    "systemAccess": "none",
     "capabilities": []
   },
   "backend": {
     "type": "wasm",
     "main": "main.wasm",
     "events": [],
-    "always_running": false,
+    "alwaysRunning": false,
     "operations": {
       "echo": {
         "description": "Returns the input unchanged.",
         "input": { "type": "object" },
         "output": { "type": "object" },
         "effects": false,
-        "two_way": false,
+        "twoWay": false,
         "public": false
       }
     }
@@ -96,6 +97,58 @@ Rebuild after changing the Go code. Nodi picks up the new `main.wasm`. Press Ctr
 GOOS=wasip1 GOARCH=wasm CGO_ENABLED=0 go build -buildmode=c-shared -o echo/main.wasm ./echo
 nodi plugin pack echo -o echo-1.0.0.zip
 nodi plugin dev echo
+```
+
+## Names and errors
+
+Use camelCase for fields and methods (`systemAccess`, `addPage`). Error codes use uppercase
+letters and underscores (`NOT_FOUND`). Use lowercase words joined by hyphens for other
+multiword values and identifiers (`before-close`, `top-right`, `window-radius`).
+See the [error code table](docs/backends.md#error-codes) for JavaScript and Go constants.
+
+## Editor setup
+
+For JavaScript completion, copy [jsconfig.json](jsconfig.json) and the [editor](editor/)
+directory into your project root, alongside the plugin directory. For example, put them
+next to `echo/` and pack only `echo/`. If you have a jsconfig already, merge its
+`compilerOptions.paths` with the two mappings here. Adjust the paths if you move `editor/`.
+This configuration leaves JavaScript type checking off.
+
+In a window script, use the modules served by Nodi.
+
+```js
+import { connect, ErrorCode } from '/sdk/nodi.js';
+const nodi = await connect();
+```
+
+In a JavaScript backend, use the sandbox module.
+
+```js
+import nodi, { ErrorCode } from 'nodi';
+```
+
+Type `nodi.` or `ErrorCode.` for suggestions. The files in `editor/` are only for your editor.
+Nodi supplies both modules at run time.
+
+For JSON completion and diagnostics, add a top-level `$schema` string to each file.
+Use the [manifest](docs/package.md#manifest) and [theme](docs/themes.md#a-minimal-theme)
+examples as templates.
+
+| File | `$schema` |
+|---|---|
+| `manifest.json` | `https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json` |
+| Each theme file | `https://raw.githubusercontent.com/nodihq/sdk/main/schema/theme.json` |
+
+For offline use, point your editor at a local copy of [schema/](schema/). Nodi ignores
+`$schema` and never downloads it. Keep `"schema": 1` in the manifest. Run `nodi plugin pack`
+to check the package, including file references and cycles in theme values.
+
+SDK maintainers can refresh the editor files, theme schema, token reference and default
+theme from a Nodi checkout with these commands.
+
+```sh
+node scripts/copy-types.mjs /path/to/nodi
+node scripts/generate-theme-docs.mjs /path/to/nodi/web/sdk/tokens.json
 ```
 
 ## Examples

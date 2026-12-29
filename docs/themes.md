@@ -4,6 +4,10 @@ A theme changes the colors, typography, spacing, borders, shadows, title bar lay
 fonts and wallpaper of the Nodi Control Panel and all apps that use the shared styles. Themes require no
 permissions.
 
+With the [editor schemas](../README.md#editor-setup), type a key inside `values` to see
+supported tokens. Hover over a token for its description. The editor flags unknown names
+and suggests allowed values for choice and list tokens.
+
 ## A minimal theme
 
 Create a directory called `paper-theme` with three files. Keep the directory outside any zip output
@@ -13,6 +17,7 @@ path.
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "example.paper-theme",
   "name": "Paper Theme",
@@ -24,7 +29,7 @@ path.
   "permissions": {
     "devices": false,
     "internet": false,
-    "system_access": "none",
+    "systemAccess": "none",
     "capabilities": []
   },
   "themes": {
@@ -39,6 +44,7 @@ path.
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/theme.json",
   "values": {
     "surface": "#fbf8f2",
     "surface-subtle": "#f1eadf",

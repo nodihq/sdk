@@ -50,9 +50,11 @@ navigation.window = nodi.window;
 await nodi.ready();
 ```
 
-Click **Paper** and then **Back**. The first direct `<ui-page>` child is home. Each other page
-gets a Back button and a title from its `label`. You can change the label while the page is open.
-Give each page a unique `name`.
+Click **Paper** and then **Back**. Each page belongs to its nearest `<ui-navigation>`,
+even through layout elements such as `<ui-split>`. The first page is home. Give each page
+a unique `name` within its navigation. A detail page has a Back button and a title from
+its `label`. Change the label while the page is open or put content in `slot="header"` to
+replace the title after Back. A custom header also works on home.
 
 | Member | Behavior |
 |---|---|
@@ -60,7 +62,7 @@ Give each page a unique `name`.
 | `navigation.pop()` | Goes back one page and returns `true`, or returns `false` at home. |
 | `navigation.current` | The current `{ name, params }`, or `null` with no pages. |
 | `enter` on the page | Fires before sliding in, with `event.detail.params`. Pushing the current page replaces its parameters and fires `enter` again without a slide or another stack entry. Going back skips `enter`. |
-| `change` on the navigation | Fires when the visible page changes. `event.detail` gives the new `{ name, params }`. |
+| `change` on the navigation | Fires when the current page changes. `event.detail` gives the new `{ name, params }`. |
 
 In the focused window, pushing a detail page moves focus to Back. Going back restores the scroll
 position and focus, falling back to the page if the control is gone. Inactive pages stay mounted
@@ -69,6 +71,65 @@ and out of the tab order. Slides use `--motion` and `--ease` and follow [motion 
 Set `navigation.window = nodi.window` to handle addresses and the mouse Back button. For a stack
 inside a panel's [Settings page](panel-desktop.md#settings), leave `window` unset. The component
 handles mouse Back inside its own area.
+
+## Nested navigation and wide layouts
+
+Connect only the outer navigation to `nodi.window`. The Back button goes back one level
+starting from its own page. At the inner home page it can take you back in the outer
+navigation. Mouse Back goes back one page in the innermost visible navigation that can
+go back. When the outer navigation is wide, the search includes every visible pane.
+
+```html
+<ui-navigation id="outer">
+  <ui-split>
+    <ui-page name="folders" slot="sidebar">
+      <div slot="header">Folders</div>
+      <ui-button id="inbox">Inbox</ui-button>
+    </ui-page>
+    <ui-page name="mail">
+      <ui-navigation id="inner">
+        <ui-split>
+          <ui-page name="list" slot="sidebar">
+            <div slot="header">Inbox</div>
+            <ui-button id="letter">Welcome</ui-button>
+          </ui-page>
+          <ui-page name="message" label="Welcome">Your first message</ui-page>
+        </ui-split>
+      </ui-navigation>
+    </ui-page>
+  </ui-split>
+</ui-navigation>
+```
+
+Use this script with the markup above. Link the same stylesheets as in the first example
+and set `#outer { height: 100vh; }` in `style.css`. In a narrow navigation, a direct `ui-split` puts both
+panes in one grid cell and hides the divider. The styles for this come from
+`/sdk/split.css`, included by `/sdk/app.css`. Link `/sdk/split.css` yourself if you omit
+`/sdk/app.css`.
+
+```js
+import '/sdk/ui.js';
+import { connect } from '/sdk/nodi.js';
+
+const nodi = await connect();
+const outer = document.querySelector('#outer');
+const inner = document.querySelector('#inner');
+document.querySelector('#inbox').onclick = () => outer.push('mail');
+document.querySelector('#letter').onclick = () => inner.push('message');
+function layout() {
+  outer.wide = window.innerWidth >= 700;
+  inner.wide = window.innerWidth >= 440;
+}
+layout();
+window.addEventListener('resize', layout);
+outer.window = nodi.window;
+await nodi.ready();
+```
+
+Set the `wide` attribute or boolean property to show all pages in their layout.
+`push` and `pop` still update `current` and send their usual events, including `enter` on
+push and `change` on a page switch. A wide navigation adds no Back button and leaves focus
+and scroll positions alone. It skips slides. Clearing `wide` shows the current page immediately.
 
 ## Addresses
 
@@ -125,7 +186,7 @@ requests immediately and replaces any previous handler, including one installed 
 
 ## Missing pages
 
-Both calls reject with `bad_request` for a malformed address, an undeclared window or a
+Both calls reject with `BAD_REQUEST` for a malformed address, an undeclared window or a
 `settings` address without a panel script. Nodi checks page names at run time. Settings waits
 for the panel script to finish loading before reporting a missing page.
 

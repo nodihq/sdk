@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "example.default-theme",
   "name": "Default Theme",
@@ -10,7 +11,7 @@
   "permissions": {
     "devices": false,
     "internet": false,
-    "system_access": "none",
+    "systemAccess": "none",
     "capabilities": []
   },
   "themes": {

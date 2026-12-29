@@ -1,0 +1,330 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Nodi plugin manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "description", "version", "icon", "windows", "permissions", "backend"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Optional schema URL for editors." },
+    "schema": { "const": 1, "description": "Nodi manifest and SDK version." },
+    "id": { "$ref": "#/definitions/pluginId" },
+    "name": {
+      "$comment": "Check ASCII and full-width spellings here. Nodi also applies Unicode normalization and case folding.",
+      "allOf": [
+        { "$ref": "#/definitions/displayName" },
+        { "not": { "anyOf": [
+          { "pattern": "^[NnＮｎ][OoＯｏ][DdＤｄ][IiＩｉ]$" },
+          { "pattern": "^[SsＳｓ][EeＥｅ][TtＴｔ][TtＴｔ][IiＩｉ][NnＮｎ][GgＧｇ][SsＳｓ]$" },
+          { "pattern": "^[PpＰｐ][LlＬｌ][UuＵｕ][GgＧｇ][IiＩｉ][NnＮｎ][SsＳｓ]$" },
+          { "pattern": "^[NnＮｎ][OoＯｏ][TtＴｔ][IiＩｉ][FfＦｆ][IiＩｉ][CcＣｃ][AaＡａ][TtＴｔ][IiＩｉ][OoＯｏ][NnＮｎ][SsＳｓ]$" },
+          { "pattern": "^[DdＤｄ][EeＥｅ][VvＶｖ][IiＩｉ][CcＣｃ][EeＥｅ][SsＳｓ]$" },
+          { "pattern": "^[CcＣｃ][LlＬｌ][OoＯｏ][CcＣｃ][KkＫｋ]$" },
+          { "pattern": "^[NnＮｎ][OoＯｏ][TtＴｔ][EeＥｅ][SsＳｓ]$" },
+          { "pattern": "^[MmＭｍ][OoＯｏ][NnＮｎ][IiＩｉ][TtＴｔ][OoＯｏ][RrＲｒ]$" },
+          { "pattern": "^[TtＴｔ][EeＥｅ][RrＲｒ][MmＭｍ][IiＩｉ][NnＮｎ][AaＡａ][LlＬｌ]$" },
+          { "pattern": "^[FfＦｆ][IiＩｉ][LlＬｌ][EeＥｅ][SsＳｓ]$" }
+        ] } }
+      ]
+    },
+    "author": {
+      "anyOf": [{ "const": "" }, { "$ref": "#/definitions/displayName" }],
+      "not": { "pattern": "^[NnＮｎ][OoＯｏ][DdＤｄ][IiＩｉ]$" }
+    },
+    "category": { "enum": ["productivity", "utilities", "system", "developer-tools", "media", "other", ""] },
+    "description": {
+      "allOf": [{ "$ref": "#/definitions/line" }],
+      "minLength": 1, "pattern": "^(?! |.* $)"
+    },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,5})(\\.(0|[1-9][0-9]{0,5})){2}$" },
+    "icon": { "$ref": "#/definitions/webPath" },
+    "windows": {
+      "description": "Window definitions by name. Include main when declaring windows.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/identifier" },
+      "properties": { "settings": false, "main": { "$ref": "#/definitions/window" } },
+      "additionalProperties": { "$ref": "#/definitions/window" },
+      "anyOf": [{ "maxProperties": 0 }, { "required": ["main"] }]
+    },
+    "permissions": { "$ref": "#/definitions/permissions" },
+    "panel": {
+      "type": "object", "additionalProperties": false, "required": ["script"],
+      "properties": {
+        "script": { "allOf": [{ "$ref": "#/definitions/webPath" }], "pattern": "\\.js$" },
+        "style": { "allOf": [{ "$ref": "#/definitions/webPath" }], "pattern": "\\.css$" }
+      }
+    },
+    "themes": {
+      "type": "object", "additionalProperties": false,
+      "description": "Up to 32 themes with unique IDs across both modes.",
+      "$comment": "The two arrays share a limit. Each alternative divides 32 slots between them.",
+      "anyOf": [
+        { "properties": { "light": { "maxItems": 0 }, "dark": { "maxItems": 32 } } },
+        { "properties": { "light": { "maxItems": 1 }, "dark": { "maxItems": 31 } } },
+        { "properties": { "light": { "maxItems": 2 }, "dark": { "maxItems": 30 } } },
+        { "properties": { "light": { "maxItems": 3 }, "dark": { "maxItems": 29 } } },
+        { "properties": { "light": { "maxItems": 4 }, "dark": { "maxItems": 28 } } },
+        { "properties": { "light": { "maxItems": 5 }, "dark": { "maxItems": 27 } } },
+        { "properties": { "light": { "maxItems": 6 }, "dark": { "maxItems": 26 } } },
+        { "properties": { "light": { "maxItems": 7 }, "dark": { "maxItems": 25 } } },
+        { "properties": { "light": { "maxItems": 8 }, "dark": { "maxItems": 24 } } },
+        { "properties": { "light": { "maxItems": 9 }, "dark": { "maxItems": 23 } } },
+        { "properties": { "light": { "maxItems": 10 }, "dark": { "maxItems": 22 } } },
+        { "properties": { "light": { "maxItems": 11 }, "dark": { "maxItems": 21 } } },
+        { "properties": { "light": { "maxItems": 12 }, "dark": { "maxItems": 20 } } },
+        { "properties": { "light": { "maxItems": 13 }, "dark": { "maxItems": 19 } } },
+        { "properties": { "light": { "maxItems": 14 }, "dark": { "maxItems": 18 } } },
+        { "properties": { "light": { "maxItems": 15 }, "dark": { "maxItems": 17 } } },
+        { "properties": { "light": { "maxItems": 16 }, "dark": { "maxItems": 16 } } },
+        { "properties": { "light": { "maxItems": 17 }, "dark": { "maxItems": 15 } } },
+        { "properties": { "light": { "maxItems": 18 }, "dark": { "maxItems": 14 } } },
+        { "properties": { "light": { "maxItems": 19 }, "dark": { "maxItems": 13 } } },
+        { "properties": { "light": { "maxItems": 20 }, "dark": { "maxItems": 12 } } },
+        { "properties": { "light": { "maxItems": 21 }, "dark": { "maxItems": 11 } } },
+        { "properties": { "light": { "maxItems": 22 }, "dark": { "maxItems": 10 } } },
+        { "properties": { "light": { "maxItems": 23 }, "dark": { "maxItems": 9 } } },
+        { "properties": { "light": { "maxItems": 24 }, "dark": { "maxItems": 8 } } },
+        { "properties": { "light": { "maxItems": 25 }, "dark": { "maxItems": 7 } } },
+        { "properties": { "light": { "maxItems": 26 }, "dark": { "maxItems": 6 } } },
+        { "properties": { "light": { "maxItems": 27 }, "dark": { "maxItems": 5 } } },
+        { "properties": { "light": { "maxItems": 28 }, "dark": { "maxItems": 4 } } },
+        { "properties": { "light": { "maxItems": 29 }, "dark": { "maxItems": 3 } } },
+        { "properties": { "light": { "maxItems": 30 }, "dark": { "maxItems": 2 } } },
+        { "properties": { "light": { "maxItems": 31 }, "dark": { "maxItems": 1 } } },
+        { "properties": { "light": { "maxItems": 32 }, "dark": { "maxItems": 0 } } }
+      ],
+      "properties": {
+        "light": { "$ref": "#/definitions/themeList" },
+        "dark": { "$ref": "#/definitions/themeList" }
+      }
+    },
+    "backend": { "anyOf": [{ "type": "null" }, { "$ref": "#/definitions/backend" }] }
+  },
+  "anyOf": [
+    { "properties": { "windows": { "minProperties": 1 } } },
+    { "properties": { "backend": { "type": "object" } } },
+    { "required": ["panel"] },
+    {
+      "required": ["themes"],
+      "properties": {
+        "themes": {
+          "anyOf": [
+            { "required": ["light"], "properties": { "light": { "minItems": 1 } } },
+            { "required": ["dark"], "properties": { "dark": { "minItems": 1 } } }
+          ]
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": { "required": ["panel"] },
+      "then": { "properties": { "permissions": { "required": ["panel"], "properties": { "panel": { "const": true } } } } },
+      "else": {
+        "properties": {
+          "themes": { "additionalProperties": { "items": { "properties": { "settingsPage": { "not": { "pattern": "^settings(/|$)" } } } } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "backend": { "type": "object", "properties": { "type": { "const": "native" } } } } },
+      "then": { "properties": { "permissions": { "properties": { "systemAccess": { "enum": ["login", "always"] } } } } }
+    }
+  ],
+  "definitions": {
+    "line": {
+      "type": "string", "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u00a0\\u00ad\\u034f\\u061c\\u180b-\\u180f\\u2000-\\u200f\\u2028-\\u202f\\u205f-\\u206f\\u2800\\u3000\\ufe00-\\ufe0f\\ufeff]*$"
+    },
+    "displayName": {
+      "allOf": [{ "$ref": "#/definitions/line" }],
+      "minLength": 1, "maxLength": 40, "pattern": "^(?! |.* $|.*  )"
+    },
+    "pluginId": {
+      "description": "Lowercase words separated by dots. Built-in IDs and the nodi namespace are reserved.",
+      "type": "string", "maxLength": 64, "pattern": "^(?!nodi(\\.|$))[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
+      "not": { "enum": ["clock", "notes", "monitor", "terminal", "files"] }
+    },
+    "identifier": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]([a-z0-9_-]*[a-z0-9])?$" },
+    "path": {
+      "description": "Relative path inside the package.",
+      "type": "string", "maxLength": 180,
+      "pattern": "^(?!__MACOSX/)(?!.*[. ](/|$))(?!.*(?:^|/)\\.)[^/\\\\:<>\"|?*\\x00-\\x1f\\x7f-\\x9f]+(?:/[^/\\\\:<>\"|?*\\x00-\\x1f\\x7f-\\x9f]+)*$"
+    },
+    "webPath": { "allOf": [{ "$ref": "#/definitions/path" }], "pattern": "^[^#]+$" },
+    "size": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "window": {
+      "type": "object", "additionalProperties": false, "required": ["page", "size", "minSize", "multiple", "ports"],
+      "properties": {
+        "page": { "$ref": "#/definitions/webPath" },
+        "size": { "$ref": "#/definitions/size" },
+        "minSize": { "$ref": "#/definitions/size" },
+        "multiple": { "type": "boolean" },
+        "opens": { "type": "array", "maxItems": 100, "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9_-]{1,32}|\\*)$" } },
+        "dropped": { "type": "boolean" },
+        "tabs": { "type": "boolean" },
+        "close": { "enum": ["remove", "minimize", "ask"] },
+        "frame": { "enum": ["default", "borderless", "none"] },
+        "resizable": { "type": "boolean" },
+        "onTop": { "type": "boolean" },
+        "ports": {
+          "type": "object", "propertyNames": { "$ref": "#/definitions/identifier" },
+          "additionalProperties": { "$ref": "#/definitions/port" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "multiple": { "const": false } } },
+          "then": { "properties": { "opens": false, "tabs": { "const": false } } }
+        },
+        {
+          "if": { "required": ["dropped"], "properties": { "dropped": { "const": true } } },
+          "then": { "required": ["opens"], "properties": { "opens": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "portType": {
+      "type": "string",
+      "pattern": "^(text|number|boolean|time|device|(?!nodi[./])(?=.{1,64}/)[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?)$"
+    },
+    "port": {
+      "type": "object", "additionalProperties": false, "required": ["direction", "label"],
+      "properties": {
+        "label": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+        "direction": { "enum": ["input", "output"] },
+        "accepts": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/portType" } },
+        "type": { "$ref": "#/definitions/portType" }
+      },
+      "if": { "properties": { "direction": { "const": "input" } } },
+      "then": { "required": ["accepts"], "properties": { "type": false } },
+      "else": { "required": ["type"], "properties": { "accepts": false } }
+    },
+    "permissions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["devices", "internet", "systemAccess", "capabilities"],
+      "properties": {
+        "devices": { "type": "boolean" },
+        "internet": { "type": "boolean" },
+        "localNetwork": { "type": "boolean" },
+        "panel": { "type": "boolean" },
+        "microphone": { "type": "boolean" },
+        "systemAccess": { "enum": ["none", "login", "always"] },
+        "capabilities": { "type": "array", "items": { "$ref": "#/definitions/capability" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "devices": { "const": false } } },
+          "then": { "properties": { "capabilities": { "items": { "properties": { "name": { "not": { "enum": ["system.info", "system.metrics"] } } } } } } }
+        },
+        {
+          "if": { "properties": { "systemAccess": { "const": "none" } } },
+          "then": { "properties": { "capabilities": { "items": { "properties": { "name": { "not": { "enum": ["system.files", "system.shell"] } } } } } } }
+        }
+      ]
+    },
+    "capability": {
+      "type": "object", "additionalProperties": false, "required": ["name", "version", "operations"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "anyOf": [
+            { "enum": ["system.info", "system.metrics", "system.files", "system.shell"] },
+            { "pattern": "^plugin\\.(?!nodi(\\.|$)|(?:clock|notes|monitor|terminal|files)$)[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$", "maxLength": 71 }
+          ]
+        },
+        "version": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "operations": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/operationName" } }
+      }
+    },
+    "operationName": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,127}$" },
+    "backend": {
+      "type": "object", "additionalProperties": false, "required": ["type", "main", "events", "alwaysRunning", "operations"],
+      "properties": {
+        "type": { "enum": ["javascript", "wasm", "native"] },
+        "main": { "description": "Entry file or native command table." },
+        "needs": { "$ref": "#/definitions/line" },
+        "events": { "type": "array", "items": { "enum": ["start", "data", "devices", "stop"] } },
+        "alwaysRunning": { "type": "boolean" },
+        "operations": {
+          "type": "object", "maxProperties": 64, "propertyNames": { "$ref": "#/definitions/operationName" },
+          "additionalProperties": { "$ref": "#/definitions/operation" }
+        }
+      },
+      "if": { "properties": { "type": { "const": "native" } } },
+      "then": { "required": ["needs"], "properties": { "main": { "$ref": "#/definitions/nativeCommands" } } },
+      "else": {
+        "properties": { "needs": false, "main": { "$ref": "#/definitions/path" } },
+        "if": { "properties": { "type": { "const": "javascript" } } },
+        "then": { "properties": { "main": { "pattern": "\\.js$" } } }
+      }
+    },
+    "nativeCommands": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "pattern": "^(any|[a-z][a-z0-9]*/[a-z0-9]+)$" },
+      "additionalProperties": {
+        "type": "array", "minItems": 1,
+        "items": [{
+          "type": "string",
+          "anyOf": [
+            { "pattern": "^[^/\\\\:\\u0000]+$" },
+            { "pattern": "^native/", "allOf": [{ "$ref": "#/definitions/path" }] }
+          ]
+        }],
+        "additionalItems": {
+          "type": "string", "pattern": "^[^\\u0000]*$",
+          "if": { "pattern": "^native/" }, "then": { "$ref": "#/definitions/path" }
+        }
+      }
+    },
+    "operation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["description", "input", "output", "effects", "twoWay", "public"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "input": { "$ref": "#/definitions/operationSchema" },
+        "output": { "$ref": "#/definitions/operationSchema" },
+        "effects": { "type": "boolean" },
+        "twoWay": { "type": "boolean" },
+        "public": { "type": "boolean" }
+      }
+    },
+    "operationSchema": {
+      "description": "Self-contained JSON Schema object (draft 2020-12), up to 16 KiB.",
+      "type": "object",
+      "properties": {
+        "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "$ref": { "type": "string", "pattern": "^(#|$)" },
+        "type": {
+          "anyOf": [
+            { "$ref": "#/definitions/jsonType" },
+            { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/jsonType" } }
+          ]
+        }
+      }
+    },
+    "jsonType": { "enum": ["object", "array", "string", "number", "integer", "boolean", "null"] },
+    "themeList": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "name", "file"],
+        "properties": {
+          "id": { "$ref": "#/definitions/identifier" },
+          "name": { "$ref": "#/definitions/displayName" },
+          "file": {
+            "allOf": [{ "$ref": "#/definitions/webPath" }],
+            "pattern": "^(?![Nn][Aa][Tt][Ii][Vv][Ee]/|[Mm][Aa][Nn][Ii][Ff][Ee][Ss][Tt]\\.json$).+\\.json$"
+          },
+          "settingsPage": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?(/[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?)?$"
+          }
+        }
+      }
+    }
+  }
+}

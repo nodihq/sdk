@@ -11,6 +11,7 @@ Make a directory called `clock-button`. Put these three files in it.
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "example.clock-button",
   "name": "Clock Button",
@@ -24,7 +25,7 @@ Make a directory called `clock-button`. Put these three files in it.
     "panel": true,
     "devices": false,
     "internet": false,
-    "system_access": "none",
+    "systemAccess": "none",
     "capabilities": []
   }
 }
@@ -141,7 +142,7 @@ are the same except as noted here.
   on your panel control. The browser must have the panel page focused, with focus outside app frames
   and a recent user action. Use panel coordinates for `files.open` with `choose`.
 
-To list files on the desktop, set `devices` to `true`, `system_access` to `"login"` and
+To list files on the desktop, set `devices` to `true`, `systemAccess` to `"login"` and
 `capabilities` to `[{ "name": "system.files", "version": 1, "operations": ["list"] }]`.
 Turn on System access on the target device. This example lists the first page of a `Documents`
 folder under the local home directory. Double-click a file to open it. Use a directory that exists.

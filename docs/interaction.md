@@ -12,9 +12,9 @@ focus: browsers give different ones. A place outside of the frame is moved to it
 - An entry is `{ id, label, shortcut?, danger?, disabled? }` or `{ separator: true }`. There are 1 to 30, at least one of them no separator. A
   label has 1 to 100 characters and a shortcut 1 to 20. Both are shown as plain text, on one line and without control characters, and one that
   is too long for the menu is cut. `id` is a string of 1 to 100 characters that is there once. Anything else, `icon` and `items` too, is
-  `bad_request`.
-- The three conditions of [User actions](windows.md#user-actions) hold for opening one, so an app cannot show a menu by itself. Otherwise it is `denied`. There is one
-  menu or drag of an app on the page at a time, and another request ends with `busy`.
+  `BAD_REQUEST`.
+- The three conditions of [User actions](windows.md#user-actions) hold for opening one, so an app cannot show a menu by itself. Otherwise it is `DENIED`. There is one
+  menu or drag of an app on the page at a time, and another request ends with `BUSY`.
 - The menu opens at the point and turns to the other side at an edge of the page. If it is higher than the page it scrolls. It is above all
   windows and below the prompt for a login. The window it belongs to stays the selected one. The first entry that is not off has the focus.
 - The main button of the mouse, Enter and Space choose. The arrows, Home and End move. The press has to begin on the entry: on Linux the menu
@@ -72,11 +72,11 @@ nodi.drag.target(list, {
   checks the values of the basic types. The others come as they are, and the target checks them like any input from outside.
 - A target can list at most 20 types in `accepts`. A value has at most 1 MiB as JSON, a `text` 1 byte to 1 MiB as UTF-8. `count` is an integer from 1 to 100,000. `label` and `movesIn` have 1 to 100
   characters, `copy`, `move` and `cannotMove` 1 to 200. What is shown is plain text on one line without control characters, as in a menu, and is cut
-  if it is too long. Anything else is `bad_request`.
+  if it is too long. Anything else is `BAD_REQUEST`.
 - A drag begins when the user holds the main button on the element and moves by more than 5 pixels, never earlier, and with a mouse or a pen
   only. Until then it is an ordinary press, and the click of it still comes. Once it has begun, no click comes, no text gets selected, and the browser starts no drag of its own. The
   [user action](windows.md#user-actions) rules hold for it. An app cannot begin one without the mouse and cannot drop for the user. There is one menu or drag on
-  the page at a time. Another request ends with `busy`.
+  the page at a time. Another request ends with `BUSY`.
 - **Before the drop a target knows the type, the number and the place, and nothing else.** A window that nothing is dropped on gets no value. An
   app that does not accept the type is not told of the drag at all. The value goes only to the window of the drop, with the source named by the panel.
   A source is a target like any other.
@@ -109,7 +109,7 @@ nodi.drag.source(cover, {
 });
 ```
 
-`open` is optional. Its fields follow `window.open` in [Window SDK](windows.md). An invalid declaration gives `bad_request` before the drag begins.
+`open` is optional. Its fields follow `window.open` in [Window SDK](windows.md). An invalid declaration gives `BAD_REQUEST` before the drag begins.
 On the bare desktop the panel shows `Open window`, with or without Shift. A verified release opens the window
 at its default size with the title bar centered on the pointer, moved inward to fit the desktop margins.
 An existing window stays in place. The panel selects the window and focuses its content, also for plugins.

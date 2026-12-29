@@ -30,8 +30,8 @@ type historyState struct {
 // counters are the processor counters of the previous sample.
 type counters struct {
 	Run     string `json:"run"`
-	BusyMS  int64  `json:"busy_ms"`
-	TotalMS int64  `json:"total_ms"`
+	BusyMS  int64  `json:"busyMs"`
+	TotalMS int64  `json:"totalMs"`
 }
 
 // point is one stored sample. Values are percentages from 0 to 100.
@@ -51,8 +51,8 @@ type metrics struct {
 }
 
 type cpuReading struct {
-	BusyMS  int64 `json:"busy_ms"`
-	TotalMS int64 `json:"total_ms"`
+	BusyMS  int64 `json:"busyMs"`
+	TotalMS int64 `json:"totalMs"`
 }
 
 type memoryReading struct {
@@ -258,18 +258,18 @@ func history(ctx context.Context, input json.RawMessage, _ nodi.Invocation) (jso
 func parseRange(input json.RawMessage) (time.Time, time.Time, error) {
 	var in historyInput
 	if err := json.Unmarshal(input, &in); err != nil {
-		return time.Time{}, time.Time{}, &nodi.Error{Code: "bad_request", Message: "from and to must be RFC 3339 times"}
+		return time.Time{}, time.Time{}, &nodi.Error{Code: nodi.CodeBadRequest, Message: "from and to must be RFC 3339 times"}
 	}
 	from, err := time.Parse(time.RFC3339Nano, in.From)
 	if err != nil {
-		return time.Time{}, time.Time{}, &nodi.Error{Code: "bad_request", Message: "from must be an RFC 3339 time"}
+		return time.Time{}, time.Time{}, &nodi.Error{Code: nodi.CodeBadRequest, Message: "from must be an RFC 3339 time"}
 	}
 	to, err := time.Parse(time.RFC3339Nano, in.To)
 	if err != nil {
-		return time.Time{}, time.Time{}, &nodi.Error{Code: "bad_request", Message: "to must be an RFC 3339 time"}
+		return time.Time{}, time.Time{}, &nodi.Error{Code: nodi.CodeBadRequest, Message: "to must be an RFC 3339 time"}
 	}
 	if from.After(to) {
-		return time.Time{}, time.Time{}, &nodi.Error{Code: "bad_request", Message: "from must not be after to"}
+		return time.Time{}, time.Time{}, &nodi.Error{Code: nodi.CodeBadRequest, Message: "from must not be after to"}
 	}
 	return from.UTC(), to.UTC(), nil
 }

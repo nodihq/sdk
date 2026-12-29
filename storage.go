@@ -64,7 +64,7 @@ func (localAPI) List(ctx context.Context) ([]string, error) {
 			return keys, nil
 		}
 		if len(page.Keys) == 0 || len(keys) >= 100000 {
-			return nil, &Error{Code: "failed", Message: "invalid key list"}
+			return nil, &Error{Code: CodeFailed, Message: "invalid key list"}
 		}
 		params["after"] = keys[len(keys)-1]
 	}
@@ -85,7 +85,7 @@ type Timer struct {
 	// At is the UTC time of a one-shot timer.
 	At string `json:"at,omitempty"`
 	// EveryMS is the repeating interval in milliseconds.
-	EveryMS uint64 `json:"every_ms,omitempty"`
+	EveryMS uint64 `json:"everyMs,omitempty"`
 }
 
 // Timers manages the plugin's timers on this device.
@@ -99,7 +99,7 @@ func (timersAPI) Set(ctx context.Context, name string, spec TimerSpec) error {
 	if !spec.At.IsZero() {
 		params["at"] = spec.At.UTC().Format(time.RFC3339Nano)
 	} else {
-		params["every_ms"] = spec.Every.Milliseconds()
+		params["everyMs"] = spec.Every.Milliseconds()
 	}
 	return query(ctx, "timers.set", params, nil)
 }

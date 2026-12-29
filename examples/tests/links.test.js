@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
+import { ErrorCode } from "./sdk.js";
 
-import {
+const {
   MAX_READ_BYTES,
   MAX_TITLE_BYTES,
   addLink,
@@ -10,7 +11,7 @@ import {
   linkKey,
   normalizeURL,
   removeLink,
-} from "../links/backend/links.js";
+} = await import("../links/backend/links.js");
 
 const encoder = new TextEncoder();
 
@@ -216,7 +217,7 @@ describe("addLink", () => {
 
   it("reports a full data store clearly and runs no fetch", async () => {
     const { nodi, store, calls } = fakeNodi({
-      setError: Object.assign(new Error("too large"), { code: "too_large" }),
+      setError: Object.assign(new Error("too large"), { code: ErrorCode.TOO_LARGE }),
       fetchImpl: async () => page({ chunks: [bytes("<title>Hi</title>")] }),
     });
     await assert.rejects(addLink({ url: "https://example.com/" }, call, nodi), /There is no room for more links\. Remove some first\./);
@@ -250,7 +251,7 @@ describe("addLink", () => {
     const originalSet = nodi.data.set.bind(nodi.data);
     nodi.data.set = async (key, value, c) => {
       sets++;
-      if (sets === 2) throw Object.assign(new Error("too large"), { code: "too_large" });
+      if (sets === 2) throw Object.assign(new Error("too large"), { code: ErrorCode.TOO_LARGE });
       return originalSet(key, value, c);
     };
     const out = await addLink({ url: "https://example.com/title" }, call, nodi, { now: fixedNow });

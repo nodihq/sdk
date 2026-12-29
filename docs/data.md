@@ -13,8 +13,8 @@ current page, use `nodi.page`. For one browser tab and window, use `nodi.window.
 ## Keys and limits
 
 Data keys and timer names match `[A-Za-z0-9._-]{1,128}` and cannot be `.` or `..`. Use well-formed strings
-in JSON values. Half of a surrogate pair gives `bad_request`. A plugin has at most 8000 shared records,
-including keys removed in the last 90 days. After that a new key gives `too_large`. Existing keys can still
+in JSON values. Half of a surrogate pair gives `BAD_REQUEST`. A plugin has at most 8000 shared records,
+including keys removed in the last 90 days. After that a new key gives `TOO_LARGE`. Existing keys can still
 change. A window can replace a value with one of the same size or smaller even if the total already exceeds 4 MiB.
 A backend write must fit within 4 MiB in total.
 

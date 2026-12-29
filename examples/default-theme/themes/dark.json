@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/theme.json",
   "values": {
     "surface": "#2c2d31",
     "surface-subtle": "#36373c",

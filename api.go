@@ -30,7 +30,7 @@ type DeviceCall struct {
 func (c DeviceCall) params() any {
 	return struct {
 		DeviceCall
-		Timeout uint64 `json:"timeout_ms,omitempty"`
+		Timeout uint64 `json:"timeoutMs,omitempty"`
 	}{c, uint64(max(0, c.Timeout.Milliseconds()))}
 }
 
@@ -129,7 +129,7 @@ func (filesAPI) Read(ctx context.Context, device, path string) (*Stream, uint64,
 // A length of -1 reads to the end. A length of 0 requests the size alone.
 func (filesAPI) ReadRange(ctx context.Context, device, path string, offset, length int64) (*Stream, uint64, error) {
 	if offset < 0 || offset >= 1<<53 || length < -1 || length >= 1<<53 {
-		return nil, 0, &Error{Code: "bad_request", Message: "invalid file range"}
+		return nil, 0, &Error{Code: CodeBadRequest, Message: "invalid file range"}
 	}
 	p := fileParams{Device: device, Path: path, Offset: offset}
 	if length >= 0 {

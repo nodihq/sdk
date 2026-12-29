@@ -41,7 +41,7 @@ Output:
 - With at most 120 stored points in the range, each point keeps its time and has `avg = max`.
 - With more points, the range `from` to `to` is split into 120 equal buckets. Each bucket has the
   average and maximum of its points, and `t` is the bucket start. Empty buckets are omitted.
-- An invalid time or `from > to` ends the call with `bad_request`.
+- An invalid time or `from > to` ends the call with `BAD_REQUEST`.
 
 ## Data on this device (`nodi.local`)
 
@@ -49,7 +49,7 @@ One key, `history`:
 
 ```json
 {
-  "last": { "run": "K7Q...", "busy_ms": 120000, "total_ms": 400000 },
+  "last": { "run": "K7Q...", "busyMs": 120000, "totalMs": 400000 },
   "points": [
     { "t": "2026-12-26T10:00:00Z", "cpu": 12.5, "memory": 41.2, "disk": 63.75 }
   ]

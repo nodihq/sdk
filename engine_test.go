@@ -222,7 +222,7 @@ func TestSetNoEscape(t *testing.T) {
 		t.Fatal("oversized value was sent")
 	} else {
 		var e *Error
-		if !errors.As(err, &e) || e.Code != "too_large" {
+		if !errors.As(err, &e) || e.Code != CodeTooLarge {
 			t.Fatal(err)
 		}
 	}
@@ -283,7 +283,7 @@ func TestOnOpenStartsOrRefusesTheCall(t *testing.T) {
 		}
 		switch string(input) {
 		case `"refuse"`:
-			return nil, &Error{Code: "not_found", Message: "no microphone"}
+			return nil, &Error{Code: CodeNotFound, Message: "no microphone"}
 		case `"return"`:
 			return nil, nil
 		}
@@ -311,8 +311,8 @@ func TestOnOpenStartsOrRefusesTheCall(t *testing.T) {
 	}{
 		{"open", `"start"`, `started {"rate":48000} | bytes | end | done {}`},
 		{"open", `"return"`, `started {} | end | done {}`},
-		{"open", `"refuse"`, `done not_found`},
-		{"plain", `{}`, `started {} | end | done failed`},
+		{"open", `"refuse"`, "done " + CodeNotFound},
+		{"plain", `{}`, "started {} | end | done " + CodeFailed},
 	} {
 		current.dispatch(envelope{Type: "call", Call: uint64(i + 1), Operation: c.operation, Input: json.RawMessage(c.input), TwoWay: true})
 		var got []string

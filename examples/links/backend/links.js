@@ -1,5 +1,4 @@
-// Core of the Saved Links backend. It does not import "nodi": the caller passes
-// the SDK object, so the tests can run these functions with a fake one.
+import { ErrorCode } from "nodi";
 
 export const MAX_URL_BYTES = 2048;
 export const MAX_TITLE_BYTES = 200;
@@ -66,7 +65,7 @@ export function parseRecord(value) {
 }
 
 function mapDataError(err) {
-  if (err && err.code === "too_large") return new Error("There is no room for more links. Remove some first.");
+  if (err && err.code === ErrorCode.TOO_LARGE) return new Error("There is no room for more links. Remove some first.");
   return err;
 }
 
@@ -255,7 +254,7 @@ export async function addLink(input, call, nodi, options = {}) {
         await nodi.data.set(key, updated, call);
         stored = updated;
       } catch (err) {
-        if (err.code !== "too_large") throw err;
+        if (err.code !== ErrorCode.TOO_LARGE) throw err;
       }
     }
   }

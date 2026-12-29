@@ -10,6 +10,7 @@ Put `manifest.json` at the top of the zip. This plugin has a JavaScript backend.
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "acme.photos",
   "name": "Photos",
@@ -22,9 +23,9 @@ Put `manifest.json` at the top of the zip. This plugin has a JavaScript backend.
   "permissions": {
     "devices": true,
     "internet": false,
-    "local_network": false,
+    "localNetwork": false,
     "microphone": false,
-    "system_access": "login",
+    "systemAccess": "login",
     "capabilities": [
       { "name": "system.files", "version": 1, "operations": ["list", "read"] },
       { "name": "plugin.acme.tags", "version": 1, "operations": ["find"] }
@@ -34,14 +35,14 @@ Put `manifest.json` at the top of the zip. This plugin has a JavaScript backend.
     "type": "javascript",
     "main": "backend/main.js",
     "events": ["start"],
-    "always_running": false,
+    "alwaysRunning": false,
     "operations": {
       "search": {
         "description": "Finds photos by name",
         "input": { "type": "object" },
         "output": { "type": "object" },
         "effects": false,
-        "two_way": false,
+        "twoWay": false,
         "public": true
       }
     }
@@ -74,6 +75,7 @@ Unknown and duplicate fields are refused. Set `backend` to `null` for a plugin w
 and `windows` to `{}` for a plugin without windows. Include at least one window, a backend, `panel`
 or `themes`.
 
+- The optional `$schema` string enables [editor hints](../README.md#editor-setup). Nodi ignores it.
 - Set `schema` to `1`. It covers the manifest and the SDK. A package with a higher schema is refused with the advice to update Nodi.
 - `id` is 1 to 64 bytes. Use words of lower-case letters, digits and hyphens that start with a letter, joined by dots.
   Nodi refuses `nodi`, IDs that begin with `nodi.`, and the IDs of its built-in apps.
@@ -142,10 +144,10 @@ token list.
 
 ### Permissions
 
-- `local_network`, `microphone` and `panel` are optional booleans and default to `false`. All other fields in `permissions` are required.
-- Set `system_access` to `none`, `login` or `always`.
+- `localNetwork`, `microphone` and `panel` are optional booleans and default to `false`. All other fields in `permissions` are required.
+- Set `systemAccess` to `none`, `login` or `always`.
 - `permissions.capabilities` lists what the plugin calls. Its entries must agree with the permissions the user
-  sees. `system.info` and `system.metrics` need `devices`. `system.files` and `system.shell` need `system_access`.
+  sees. `system.info` and `system.metrics` need `devices`. `system.files` and `system.shell` need `systemAccess`.
   See [System capabilities](system.md) for their operations. The other allowed names are `plugin.<id>` for another plugin, shown as `Uses`.
   Calls to the plugin's own operations need no entry.
 - A capability name has at most 128 characters. Each capability has a positive integer version up to 2^53−1
@@ -154,14 +156,14 @@ token list.
 
 ### Backend
 
-- `type` is `javascript`, `wasm` or `native`. A backend also needs `main`, `events`, `always_running` and
+- `type` is `javascript`, `wasm` or `native`. A backend also needs `main`, `events`, `alwaysRunning` and
   `operations`. Use empty lists or objects where applicable.
 - For `javascript`, `main` ends in `.js`. For `wasm`, it names the module file. For `native`, it maps supported platforms
   to commands for the compiled Go backend. See [Native plugins](native.md).
 - The events are `start`, `data`, `devices` and `stop`.
 - Each of at most 64 operations has a nonempty `description`, `input` and `output` schemas, and `effects`,
-  `two_way` and `public` flags. Use self-contained JSON Schema objects (draft 2020-12), at most 16 KiB each.
-  Nodi checks both. Set `effects` for operations that change something and `two_way` for a two-way call.
+  `twoWay` and `public` flags. Use self-contained JSON Schema objects (draft 2020-12), at most 16 KiB each.
+  Nodi checks both. Set `effects` for operations that change something and `twoWay` for a two-way call.
   Set `public` to allow other plugins to call the operation. Otherwise it is available to windows and backends of this
   plugin on any device, and to the admin. See [Backends](backends.md).
 

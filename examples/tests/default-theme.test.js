@@ -18,13 +18,20 @@ function parseDocTokens(markdown) {
   return names;
 }
 
-test('default-theme files and theme-tokens.md list the same complete token set', () => {
+test('default themes, schema and documentation list the same complete token set', () => {
   const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
   const doc = readFileSync(DOC_PATH, 'utf8');
+  const schema = JSON.parse(readFileSync(join(ROOT, 'schema', 'theme.json'), 'utf8'));
 
   const docTokens = parseDocTokens(doc);
   assert.ok(docTokens.length > 0, 'theme-tokens.md must list tokens');
   assert.equal(new Set(docTokens).size, docTokens.length, 'theme-tokens.md must not duplicate tokens');
+  const values = schema.properties.values;
+  assert.equal(values.additionalProperties, false);
+  assert.deepEqual(Object.keys(values.properties).sort(), [...docTokens].sort());
+  for (const name of docTokens) {
+    assert.ok(values.properties[name].description, `missing description for ${name}`);
+  }
 
   assert.deepEqual(manifest.themes, {
     light: [{ id: 'light', name: 'Default Light', file: 'themes/light.json' }],

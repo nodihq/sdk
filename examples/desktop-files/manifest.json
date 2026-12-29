@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "example.desktop-files",
   "name": "Desktop Files",
@@ -12,7 +13,7 @@
     "panel": true,
     "devices": true,
     "internet": false,
-    "system_access": "login",
+    "systemAccess": "login",
     "capabilities": [
       { "name": "system.files", "version": 1, "operations": ["list", "read", "write", "copy"] }
     ]

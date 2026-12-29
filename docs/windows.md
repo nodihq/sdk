@@ -39,7 +39,7 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.ports.input(name, { element, onValue, onDisconnect? })` | Calls `onValue({ type, value, from: { app, window, port } })`, and `onDisconnect({ from: { window, port } })` when a connection to this input is removed. |
 | `nodi.data.get(key)`, `set(key, value)`, `remove(key)`, `list()` | The app's own data, shared by all its windows and devices. `list` returns keys. A change shows at once in all windows. The promises of `set` and `remove` settle when it is kept, which can take long without a connection, so an app does not wait for them before it goes on. |
 | `nodi.data.subscribe(fn)` | Calls `fn({ key, value })` when another window or device changed something. |
-| `nodi.data.device()` | Resolves to a name for this device, 32 hexadecimal digits, for keys that only this device writes. It is the same in all windows and after a restart, and different in every app. It is not the device ID and needs no permission. `unavailable` if the panel has not reached Nodi since it was opened. |
+| `nodi.data.device()` | Resolves to a name for this device, 32 hexadecimal digits, for keys that only this device writes. It is the same in all windows and after a restart, and different in every app. It is not the device ID and needs no permission. `UNAVAILABLE` if the panel has not reached Nodi since it was opened. |
 | `nodi.call(operation, input, options?)` | Calls an operation of this plugin's own backend on this device. Short for `nodi.devices.call` with `capability: 'plugin.<id>'`, `version: 1` and no `device`. `input` is required. `options` may contain only `resource`, `timeout`, `prompt` and `signal`. |
 | `nodi.page.get(key)`, `set(key, value)` | Values that all windows of this app on this page share. `null` removes one. They are in the memory of the panel only: not stored, not synced, not in the clipboard of the system, gone after a reload, and no other app can read them. |
 | `nodi.page.subscribe(fn)` | Calls `fn({ key, value })` when another window changed something, with `null` for what was removed. |
@@ -51,9 +51,9 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 Every function that asks the panel for something returns a promise. `subscribe` returns a function
 that ends the subscription.
 
-A failure is a `NodiError` with a `code`: `bad_request`, `denied`, `not_found`, `invalid_input`, `timeout`,
-`canceled`, `busy`, `too_large`, `unavailable`, `system_access_off`, `login_required`, `failed` or `internal`. These are the codes that
-devices use too. `message` is for developers. An app writes its own text for the user and never compares messages.
+A failure is a `NodiError`. Import `ErrorCode` from `/sdk/nodi.js` and compare `error.code`
+with a constant such as `ErrorCode.NOT_FOUND`. See the [error code table](backends.md#error-codes).
+Use `message` for diagnostics. An app writes its own text for the user.
 
 ## Window lifetime
 
@@ -93,7 +93,7 @@ Use `nodi.window.open` to supply window parameters or choose an instance by key.
 **Opening by key.** For `multiple: true`, `nodi.window.open('album', { id }, { key: id })` reuses the window
 of this app and type with that key, even at the 50-window limit. It keeps its position, size and original `params`.
 
-A key is a well-formed string of 1 to 1024 UTF-16 units. An invalid key, a key on a single-instance window or an unknown option gives `bad_request`.
+A key is a well-formed string of 1 to 1024 UTF-16 units. An invalid key, a key on a single-instance window or an unknown option gives `BAD_REQUEST`.
 With a key, missing or null `params` means `{}`.
 
 - Only the user selects windows. `nodi.window.open` with a key from a selected window brings the target to the front without
@@ -171,7 +171,7 @@ and `nodi.files.url` for media. Only the backend SDK can read device file bytes 
 
 The panel opens a two-way call only if all of this is true when the request
 arrives: the window is the selected one, its frame has the focus, and the browser reports a press or a key of the user in
-the last few seconds. Otherwise the call ends with `denied`, and no device is asked. A window that arrives from another
+the last few seconds. Otherwise the call ends with `DENIED`, and no device is asked. A window that arrives from another
 computer, or is there again after the page was loaded, has none of the three. The browser reports the press for the whole
 page and not for one frame, and an app that takes the focus itself can use one that was meant for something else. The
 check is therefore a second barrier against a mistake in an app. The first is the rule above: the app calls `open` only
@@ -207,13 +207,13 @@ The version is the last known Nodi version or `null`. The upgrade status is `nul
 
 | Call | Meaning |
 |---|---|
-| `nodi.openLink(url)` | Asks the control panel to open an `http` or `https` address in a new tab or window (`noopener,noreferrer`), at most once per press or key, see [User actions](windows.md#user-actions). Only plugins with `internet` may call it, and the panel's own address is refused with `denied`. |
+| `nodi.openLink(url)` | Asks the control panel to open an `http` or `https` address in a new tab or window (`noopener,noreferrer`), at most once per press or key, see [User actions](windows.md#user-actions). Only plugins with `internet` may call it, and the panel's own address is refused with `DENIED`. |
 | `nodi.microphone.open()` | Opens the default microphone after a press in a plugin window. Returns `mic` with the sample rate in Hz (`rate`) and channel count (`channels`). |
 | `mic.read()` | Resolves to the next `Int16Array` of interleaved PCM samples, or `null` when capture ends. |
 | `mic.close()` | Stops capture and discards unread samples. Safe to call again. |
 | `nodi.devices.list()` | Devices with `id`, `name`, `self`, `online`, `route`, `version` and `upgrade`. See [Backends](backends.md#calls-and-limits). |
 | `nodi.devices.subscribe(fn)` | Calls `fn(devices)` after a change. |
-| `nodi.devices.call({ device?, capability, version, operation, resource?, input?, timeout?, prompt?, signal? })` | Runs an operation on a device and resolves to its output. Without `device` it runs on this device without needing `devices` permission. `null` or `""` is `bad_request`. `timeout` is in milliseconds, 30000 by default. With `prompt: false` the user is never asked for an admin login for this call. It ends with `denied` instead. That is for calls that the user did not start. `prompt` is `true` by default. |
+| `nodi.devices.call({ device?, capability, version, operation, resource?, input?, timeout?, prompt?, signal? })` | Runs an operation on a device and resolves to its output. Without `device` it runs on this device without needing `devices` permission. `null` or `""` is `BAD_REQUEST`. `timeout` is in milliseconds, 30000 by default. With `prompt: false` the user is never asked for an admin login for this call. It ends with `DENIED` instead. That is for calls that the user did not start. `prompt` is `true` by default. |
 | `nodi.devices.open({ device?, capability, version, operation, input?, timeout?, signal? })` | Opens a two-way call after the user asked for it, see [User actions](windows.md#user-actions). Without `device` it runs on this device without needing `devices` permission. Resolves to a connection once the operation has started. `timeout` counts only until then. |
 | `connection.output` | The JSON output, which comes before the bytes. |
 | `connection.read()` | The next bytes as a `Uint8Array`, or `null` when the operation succeeded and there are no more. Rejects if it failed, after everything that came before. One `read` at a time. |
@@ -230,7 +230,7 @@ which is everything. It has at most 512 bytes as UTF-8, no empty, `.` or `..` se
 no control characters. `input` has at most 1 MiB as JSON. `timeout` is a whole number of milliseconds, at
 least 1, at most 24 hours, and 30000 by default.
 
-The panel may ask for an admin login before starting the clock. See [Missing login](permissions.md#missing-login). `canceled` then means that the user declined. An app offers a way to try again. It repeats a
+The panel may ask for an admin login before starting the clock. See [Missing login](permissions.md#missing-login). `CANCELED` then means that the user declined. An app offers a way to try again. It repeats a
 call by itself only if the operation changes nothing, with `prompt: false`, and only while the window is
 visible.
 
@@ -263,9 +263,9 @@ try {
 When 50 chunks (about one second) are waiting, each new chunk replaces the oldest. Call `mic.close()` to stop.
 After capture ends, including when the user revokes access or unplugs the microphone, `read()` returns `null`.
 
-Missing permission, a missing user action or a refusal by the user gives `denied`.
-No microphone gives `not_found`. An unsupported browser or a panel outside a secure context (HTTPS or
-localhost) gives `unavailable`. The 30-second startup timeout begins after the browser grants access.
+Missing permission, a missing user action or a refusal by the user gives `DENIED`.
+No microphone gives `NOT_FOUND`. An unsupported browser or a panel outside a secure context (HTTPS or
+localhost) gives `UNAVAILABLE`. The 30-second startup timeout begins after the browser grants access.
 Losing focus to the prompt does not cancel the request.
 
 Closing or reloading the window, disabling or replacing the plugin, or losing the window on disconnect
@@ -308,5 +308,5 @@ Window parameters have at most 4 KiB as JSON. Window SDK values have at most 64 
 
 A plugin has at most 50 windows, and a window at most 64 requests
 in progress. A `set` is in progress until its value is kept, so an app that saves while the user types
-waits for one save before it sends the next. Otherwise it would soon get `busy` without a connection.
+waits for one save before it sends the next. Otherwise it would soon get `BUSY` without a connection.
 Calls of `mkdir`, `rename` and `remove` of `system.files` do not count among the 64. A window has at most 200 of them, those that wait included.

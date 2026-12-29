@@ -305,7 +305,7 @@ func TestDecodeState(t *testing.T) {
 	if state := decodeState(json.RawMessage(`not json`)); state.Points == nil || len(state.Points) != 0 {
 		t.Fatalf("invalid = %+v", state)
 	}
-	raw := json.RawMessage(`{"last":{"run":"r","busy_ms":1,"total_ms":2},"points":[{"t":"2026-12-26T10:00:00Z","cpu":12.5}]}`)
+	raw := json.RawMessage(`{"last":{"run":"r","busyMs":1,"totalMs":2},"points":[{"t":"2026-12-26T10:00:00Z","cpu":12.5}]}`)
 	state := decodeState(raw)
 	if state.Last == nil || state.Last.Run != "r" || len(state.Points) != 1 || state.Points[0].CPU == nil || *state.Points[0].CPU != 12.5 {
 		t.Fatalf("state = %+v", state)

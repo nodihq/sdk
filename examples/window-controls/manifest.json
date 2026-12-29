@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "examples.window-controls",
   "name": "Window Controls",
@@ -37,6 +38,6 @@
       "ports": {}
     }
   },
-  "permissions": { "devices": false, "internet": false, "system_access": "none", "capabilities": [] },
+  "permissions": { "devices": false, "internet": false, "systemAccess": "none", "capabilities": [] },
   "backend": null
 }

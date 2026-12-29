@@ -13,7 +13,7 @@ Supply a command for each supported system and processor, a fallback command or 
   },
   "needs": "The fallback needs acme-photos on PATH.",
   "events": [],
-  "always_running": false,
+  "alwaysRunning": false,
   "operations": {}
 }
 ```
@@ -23,7 +23,7 @@ Supply a command for each supported system and processor, a fallback command or 
   with `native/` is looked up in the `PATH` of Nodi. It must be nonempty and contain no slash, backslash or colon.
   Other arguments may have any text without NUL. `needs` is a text of at most 200 characters for the user, or empty.
   A plugin that finds its compiled Go backend on `PATH` can omit the `native/` directory.
-- `system_access` must be `login` or `always`, because the native program has the rights of the user who runs Nodi.
+- `systemAccess` must be `login` or `always`, because the native program has the rights of the user who runs Nodi.
 - **A native plugin runs on a supported device only while System access is on there.** Turning the switch off ends it.
   A device with no matching command shows `Not for this system`.
 - The current directory contains the unpacked programs. The environment is that of

@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "examples.links",
   "name": "Saved Links",
@@ -19,14 +20,14 @@
   "permissions": {
     "devices": false,
     "internet": true,
-    "system_access": "none",
+    "systemAccess": "none",
     "capabilities": []
   },
   "backend": {
     "type": "javascript",
     "main": "backend/main.js",
     "events": [],
-    "always_running": false,
+    "alwaysRunning": false,
     "operations": {
       "add": {
         "description": "Saves a web address and fetches its page title",
@@ -49,7 +50,7 @@
           }
         },
         "effects": true,
-        "two_way": false,
+        "twoWay": false,
         "public": false
       },
       "remove": {
@@ -71,7 +72,7 @@
           }
         },
         "effects": true,
-        "two_way": false,
+        "twoWay": false,
         "public": false
       }
     }

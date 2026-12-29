@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { ErrorCode } from './sdk.js';
+import { TEXT } from '../history/ui/text.js';
 
-import {
+const {
   CHART_HEIGHT,
   CHART_WIDTH,
   buildMetricSegments,
@@ -11,9 +13,8 @@ import {
   parseHistoryOutput,
   pickDefaultDevice,
   queryWindow,
-} from '../history/ui/model.js';
-import { areaPath, linePath, pointPath, renderMetricChart } from '../history/ui/chart.js';
-import { TEXT } from '../history/ui/text.js';
+} = await import('../history/ui/model.js');
+const { areaPath, linePath, pointPath, renderMetricChart } = await import('../history/ui/chart.js');
 
 describe('Device History UI model', () => {
   it('breaks lines across gaps larger than 2 * step and keeps adjacent points at or below 2 * step connected', () => {
@@ -147,13 +148,13 @@ describe('Device History UI model', () => {
     assert.equal(pickDefaultDevice([]), null);
 
     // Distinct error sentences per condition.
-    assert.equal(describeHistoryError('not_found', { online: true }), TEXT.status.notAvailable);
-    assert.equal(describeHistoryError('not_found', null), TEXT.status.removed);
-    assert.equal(describeHistoryError('denied', { online: true }), TEXT.status.denied);
-    assert.equal(describeHistoryError('unavailable', { online: false }), TEXT.status.offline);
-    assert.equal(describeHistoryError('unavailable', { online: true }), TEXT.status.unavailable);
-    assert.equal(describeHistoryError('timeout', { online: true }), TEXT.status.timeout);
-    assert.equal(describeHistoryError('failed', { online: true }), TEXT.status.failed);
+    assert.equal(describeHistoryError(ErrorCode.NOT_FOUND, { online: true }), TEXT.status.notAvailable);
+    assert.equal(describeHistoryError(ErrorCode.NOT_FOUND, null), TEXT.status.removed);
+    assert.equal(describeHistoryError(ErrorCode.DENIED, { online: true }), TEXT.status.denied);
+    assert.equal(describeHistoryError(ErrorCode.UNAVAILABLE, { online: false }), TEXT.status.offline);
+    assert.equal(describeHistoryError(ErrorCode.UNAVAILABLE, { online: true }), TEXT.status.unavailable);
+    assert.equal(describeHistoryError(ErrorCode.TIMEOUT, { online: true }), TEXT.status.timeout);
+    assert.equal(describeHistoryError(ErrorCode.FAILED, { online: true }), TEXT.status.failed);
 
     // Axis time respects viewer timezone and uses h23 (00:00 at midnight).
     const t = Date.parse('2026-12-26T00:00:00Z');

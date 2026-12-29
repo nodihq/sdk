@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "/sdk/*": ["./editor/sdk/*"],
+      "nodi": ["./editor/backend.js"]
+    }
+  }
+}

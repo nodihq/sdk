@@ -110,10 +110,10 @@ func (ws *WebSocket) Read() (MessageType, []byte, error) {
 		}
 		next := t &^ moreSegments
 		if n > maxSegment || (next != TextMessage && next != BinaryMessage) || (kind != 0 && kind != next) {
-			return 0, nil, ws.fail("bad_request", "invalid WebSocket message segment")
+			return 0, nil, ws.fail(CodeBadRequest, "invalid WebSocket message segment")
 		}
 		if data.Len()+int(n) > maxWebSocketMessage {
-			return 0, nil, ws.fail("too_large", "the WebSocket message exceeds 8 MiB")
+			return 0, nil, ws.fail(CodeTooLarge, "the WebSocket message exceeds 8 MiB")
 		}
 		data.Grow(int(n))
 		part := data.AvailableBuffer()[:n]
@@ -130,7 +130,7 @@ func (ws *WebSocket) Read() (MessageType, []byte, error) {
 
 func (ws *WebSocket) readClose(n uint32) error {
 	if n == 1 || n > 125 {
-		return ws.fail("bad_request", "invalid WebSocket close message")
+		return ws.fail(CodeBadRequest, "invalid WebSocket close message")
 	}
 	data := make([]byte, n)
 	if _, err := io.ReadFull(ws.stream, data); err != nil {
@@ -146,7 +146,7 @@ func (ws *WebSocket) readClose(n uint32) error {
 	if _, err := ws.stream.Read(extra[:]); err != nil {
 		return err
 	}
-	return ws.fail("bad_request", "unexpected data after WebSocket close")
+	return ws.fail(CodeBadRequest, "unexpected data after WebSocket close")
 }
 
 // Write sends one message, up to 8 MiB.
@@ -157,10 +157,10 @@ func (ws *WebSocket) Write(kind MessageType, data []byte) error {
 		return io.ErrClosedPipe
 	}
 	if kind != TextMessage && kind != BinaryMessage {
-		return &Error{Code: "bad_request", Message: "invalid WebSocket message type"}
+		return &Error{Code: CodeBadRequest, Message: "invalid WebSocket message type"}
 	}
 	if len(data) > maxWebSocketMessage {
-		return ws.fail("too_large", "the WebSocket message exceeds 8 MiB")
+		return ws.fail(CodeTooLarge, "the WebSocket message exceeds 8 MiB")
 	}
 	return ws.send(kind, data)
 }
@@ -192,7 +192,7 @@ func (ws *WebSocket) Close(code int, reason string) error {
 		code = 1000
 	}
 	if code < 1000 || code > 4999 || code == 1004 || code == 1005 || code == 1006 || code > 1014 && code < 3000 || len(reason) > 123 || !utf8.ValidString(reason) {
-		return &Error{Code: "bad_request", Message: "invalid WebSocket close code or reason"}
+		return &Error{Code: CodeBadRequest, Message: "invalid WebSocket close code or reason"}
 	}
 	ws.write.Lock()
 	if !ws.closing {

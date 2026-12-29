@@ -1,6 +1,7 @@
 // Pure logic for the Device History window: range math, response parsing,
 // gap-aware segmentation, stale-request tracking, and local-time formatting.
 
+import { ErrorCode } from '/sdk/nodi.js';
 import { TEXT } from './text.js';
 
 export const CHART_WIDTH = 320;
@@ -168,14 +169,14 @@ export function createRequestTracker() {
 export function describeHistoryError(code, device) {
   if (!device) return TEXT.status.removed;
   switch (code) {
-    case 'not_found':
+    case ErrorCode.NOT_FOUND:
       return TEXT.status.notAvailable;
-    case 'denied':
-    case 'login_required':
+    case ErrorCode.DENIED:
+    case ErrorCode.LOGIN_REQUIRED:
       return TEXT.status.denied;
-    case 'timeout':
+    case ErrorCode.TIMEOUT:
       return TEXT.status.timeout;
-    case 'unavailable':
+    case ErrorCode.UNAVAILABLE:
       return device.online ? TEXT.status.unavailable : TEXT.status.offline;
     default:
       return TEXT.status.failed;

@@ -31,9 +31,9 @@ Failure to read the host name fails the call.
 | Field | Type and meaning |
 |---|---|
 | `run` | String of 1 to 64 characters. Changes when Nodi restarts. |
-| `time_ms` | Nonnegative integer. Milliseconds since Nodi started, from a monotonic clock. |
-| `uptime_s` | Optional nonnegative integer. Seconds since the device started. |
-| `cpu` | Optional object. `busy_ms` and `total_ms` are nonnegative integer millisecond counters across all CPUs since the device started. Time spent waiting for a disk is excluded from busy time. |
+| `timeMs` | Nonnegative integer. Milliseconds since Nodi started, from a monotonic clock. |
+| `uptimeSeconds` | Optional nonnegative integer. Seconds since the device started. |
+| `cpu` | Optional object. `busyMs` and `totalMs` are nonnegative integer millisecond counters across all CPUs since the device started. Time spent waiting for a disk is excluded from busy time. |
 | `memory` | Optional object. `total` and `available` are nonnegative integers in bytes. Available memory includes caches the system can reclaim. |
 | `swap` | Optional object. `total` and `available` are nonnegative integers in bytes. A device without swap can report zero for both. |
 | `disks` | Optional array of up to 64 objects. Each has a nonempty string `path` and optional nonnegative integer `total` and `available` in bytes. `available` is what the user running Nodi can use. |
@@ -43,9 +43,9 @@ Disk paths identify local file systems. Network mounts, virtual file systems, co
 are left out. A volume mounted several times is listed at its shortest path. On macOS, `/` represents the system
 disk. A disk that has not answered within 1 second can appear without its sizes.
 
-Compute a rate only from two samples with the same `run`, increasing `time_ms` and a counter that has not decreased.
+Compute a rate only from two samples with the same `run`, increasing `timeMs` and a counter that has not decreased.
 For network rates match the interface by `name` and divide the byte difference by the elapsed seconds. For CPU load
-divide the increase in `busy_ms` by the increase in `total_ms` when the latter is positive.
+divide the increase in `busyMs` by the increase in `totalMs` when the latter is positive.
 
 ## system.files
 
@@ -86,8 +86,8 @@ has the following fields.
 | `to` | Optional string. A link's resolved kind, one of `file`, `dir` or `other`. Omitted if its target cannot be resolved. |
 
 `list` shows links as links. An entry it cannot inspect can appear as `other` with zero size and time.
-The `after` name has the same 32 KiB limit as a path. Handle `not_found` for missing entries,
-`invalid_input` for malformed paths or an invalid request, and `failed`
+The `after` name has the same 32 KiB limit as a path. Handle `NOT_FOUND` for missing entries,
+`INVALID_INPUT` for malformed paths or an invalid request, and `FAILED`
 for conditions such as access denied by the file system, an existing name, a nonempty directory or a full disk.
 An entry that cannot fit on a page fails the call.
 
@@ -134,7 +134,7 @@ during the transfer and at close, including a missing path or parent, a name con
 
 `copy` has effects and is two-way. In a window use [`nodi.devices.copy`](files.md#copies) for its result, progress
 and cancellation. Use the backend's Go `nodi.Devices.Open` or JavaScript `nodi.devices.open` for a same-device
-copy. Send `{ path, to, name?, replace? }` and read the connection without writing to it. Sending bytes fails the call with `bad_request`.
+copy. Send `{ path, to, name?, replace? }` and read the connection without writing to it. Sending bytes fails the call with `BAD_REQUEST`.
 
 - `path` is the source file or directory. It must be nonempty, with a final name other than `.` or `..`.
   `to` is the destination directory. Both use the path format above.
@@ -170,10 +170,10 @@ running Nodi, with the root of the drive or file system as fallback. Both return
 On Linux and macOS the program inherits the environment of Nodi. If no locale is set, it uses a UTF-8
 character locale. On Windows it gets the current user environment. Programs run as the Nodi user.
 
-A missing program gives `not_found` with `program not found`. Invalid command or terminal input gives
-`invalid_input` with a message such as `invalid command` or `invalid terminal settings`. An oversized operating system argument list can give `the command is too long`. A Windows
+A missing program gives `NOT_FOUND` with `program not found`. Invalid command or terminal input gives
+`INVALID_INPUT` with a message such as `invalid command` or `invalid terminal settings`. An oversized operating system argument list can give `the command is too long`. A Windows
 `.bat` or `.cmd` command rejects arguments containing a double quote, percent sign or line break, and paths
-containing a percent sign or caret. Launch errors use `failed` with an operating system error or a more specific
+containing a percent sign or caret. Launch errors use `FAILED` with an operating system error or a more specific
 message such as `its interpreter was not found` or `this version of Windows is too old for a terminal`.
 
 ### Shell bytes

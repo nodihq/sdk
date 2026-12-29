@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
   "schema": 1,
   "id": "example.virtual-desktops",
   "name": "Virtual Desktops",
@@ -12,7 +13,7 @@
     "panel": true,
     "devices": false,
     "internet": false,
-    "system_access": "none",
+    "systemAccess": "none",
     "capabilities": []
   }
 }

@@ -36,7 +36,7 @@ of these arguments.
 Only file managers with `system.files` `list` can call `nodi.files.open`. Pass `open` as above. The window must be selected, focused and have a recent
 user action. For a chooser, pass `choose` with frame coordinates as for `menu.open`. Only the panel
 offers and saves a default. Canceling or having no suitable app returns `null`. Oversize arguments
-give `too_large`.
+give `TOO_LARGE`.
 
 Double-click a file or use Enter or `Open` on the selection to open it with the
 default app. Files calls `nodi.files.open` with the device and full path for each file. The panel
@@ -64,8 +64,8 @@ checks permission and can ask for an admin login without a press. It does no fil
 element's `error` event and use `system.files` `stat` through `nodi.devices.call` for details if permitted.
 A window gets up to 10,000 distinct addresses. The same file keeps its address until the window, page
 connection or plugin version ends, including when the plugin is disabled or removed. Each load checks
-access again. Invalid parameters give `bad_request`, missing permission gives `denied`, a canceled
-login gives `canceled` and exceeding the window limit gives `too_large`. Browsers share about six connections
+access again. Invalid parameters give `BAD_REQUEST`, missing permission gives `DENIED`, a canceled
+login gives `CANCELED` and exceeding the window limit gives `TOO_LARGE`. Browsers share about six connections
 across the panel. Load only visible thumbnails, up to four at a time. Remove `src` and call `load()` on
 unused audio and video elements to release their connections.
 
@@ -74,8 +74,8 @@ unused audio and video elements to release their connections.
 `nodi.files.download` asks the panel for a `/files/<token>` URL and clicks a hidden
 `<a download>` for it. It returns once the browser has been handed the URL. There is no progress API.
 Device files need `system.files` read and system access, and report errors like `files.url`: bad
-arguments `bad_request`, missing permission or user action `denied`, missing first path `not_found`,
-offline device `unavailable`, canceled login `canceled`, and four downloads already streaming `busy`.
+arguments `BAD_REQUEST`, missing permission or user action `DENIED`, missing first path `NOT_FOUND`,
+offline device `UNAVAILABLE`, canceled login `CANCELED`, and four downloads already streaming `BUSY`.
 A single file downloads as itself. One folder as `<folder>.zip`. Several paths as
 `files_<date>_<time>.zip`. `name` replaces that name and must be one plain file name of at most 1024
 UTF-8 bytes without `/`, `\`, NUL, `.` or `..`. Generated content is wrapped in an
@@ -105,9 +105,9 @@ dropped items, for example `photos/2026/a.jpg`. Folders themselves are not yield
 file that cannot be read is yielded as `{ path, error }` with `missing`, `denied`, `name` or `failed`
 and iteration continues. Pages hold at most 256 items and are read only when the app asks for the
 next one. The drop limit is 200 top-level items and 100,000 entries below them. Exceeding the latter
-ends with `too_large`. Stopping the loop closes the port. The ID is valid only in the window that
+ends with `TOO_LARGE`. Stopping the loop closes the port. The ID is valid only in the window that
 received the drop and only until the next drop, window removal or reload. Another window or a later
-page gets `not_found`. An iteration that already started and files it already yielded keep working.
+page gets `NOT_FOUND`. An iteration that already started and files it already yielded keep working.
 
 The browser gives you a `File`. Reading it can fail if the original changed or disappeared.
 See [Dragging](interaction.md#dragging) for the drop arguments.
@@ -121,18 +121,18 @@ See [Dragging](interaction.md#dragging) for the drop arguments.
 | `nodi.devices.copy({ from: { files, indexes? }, to: { device, path }, replace?, signal? })` | Copies what was dropped on this window from outside of the browser. `files` is the ID from `onDrop` and `indexes` selects items from the drop. Needs the permission for `write` of `system.files`. Optional `onReading(name)` reports the directory whose names are being read, and `null` once that is done. |
 | `copy.onProgress(fn)` | Calls `fn({ index, path, bytes, size, checking, copied, sent })`: which of `paths` it is at, the file, how many files are done, and the bytes that this copy has written so far, for the speed. At most 4 times a second. Returns a function that ends it. |
 | `copy.done` | A promise of the result when it is over, also when files failed. Rejects if it ended early. `error.result` is then what was done until then, if the program could still say it, and `error.device` the device that it is about, if it is about one. |
-| `copy.cancel()` | Ends it. `done` rejects with `canceled`. Safe to call again. |
+| `copy.cancel()` | Ends it. `done` rejects with `CANCELED`. Safe to call again. |
 
 The app needs `read`, `write` and `copy` of `system.files` in its list, and for a text file or `files` from outside of the browser only `write`. The program copies, not the page, so an
 app never waits for bytes and never sees any.
 
 - `paths` has 1 to 200 paths. `names` gives the copies other names, one for each path. It is only for copies within one device, and for text files, and
-  excludes `replace`. Each is a single name: an empty one, `.`, `..` and one with a separator are `bad_request`. A text has 1 byte to 1 MiB as UTF-8.
+  excludes `replace`. Each is a single name: an empty one, `.`, `..` and one with a separator are `BAD_REQUEST`. A text has 1 byte to 1 MiB as UTF-8.
 - A path or a name is a string, or `{ base64 }` if it is not valid UTF-8. An app passes it on as it came and never makes a string of it for
   anything but showing it.
 - A copy from `files` takes the whole drop by default. To copy a subset, pass `from.indexes` with the zero-based indexes of the dropped
   items, for example `exists.indexes` from the first copy. Progress and result indexes count from zero in the order of this copy's items.
-- Paths and names that together do not fit into the request are `too_large`, and nothing is sent.
+- Paths and names that together do not fit into the request are `TOO_LARGE`, and nothing is sent.
 - The result is `{ copied, same, failed, skipped, bytes, exists, items, more, name?, unreadable? }`. `items` has the first 200 names that did not come
   across, each `{ index, path, reason, skipped }`, and `more` says how many others there are. An item for a path that could not be opened at all has `message`, a sentence, instead of `reason`. An item for a
   directory whose files arrived but which could not get its name has `partial`, the name that it has instead, besides `reason`.
@@ -149,15 +149,15 @@ A copy from a window always requires an admin login and ends with it. See [Permi
 | `reason` | Meaning |
 |---|---|
 | `exists` | Another entry already has the destination name. |
-| `in_use` | Another transfer or program is using the file or directory. |
+| `in-use` | Another transfer or program is using the file or directory. |
 | `changed` | The source changed while it was being copied. |
 | `missing` | The entry no longer exists. |
 | `denied` | The file system denied access. |
-| `no_space` | The destination disk or quota is full, which stops the transfer. |
+| `no-space` | The destination disk or quota is full, which stops the transfer. |
 | `name` | The destination file system cannot use the name. |
-| `same_name` | The destination file system treats the name as the same as another entry's name. |
+| `same-name` | The destination file system treats the name as the same as another entry's name. |
 | `depth` | The directory tree exceeds the depth limit. |
-| `no_rename` | The destination file system does not support the rename needed to finish the copy. |
+| `no-rename` | The destination file system does not support the rename needed to finish the copy. |
 | `damaged` | The received content differs from the source. |
 | `parent` | The parent directory failed. |
 | `failed` | The entry failed for another reason. |

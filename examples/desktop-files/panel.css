@@ -1,0 +1,35 @@
+.example-desktop-files {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 96px);
+  grid-auto-rows: 88px;
+  gap: 8px;
+  padding: 12px;
+  overflow: auto;
+  pointer-events: none;
+}
+
+.example-desktop-files button {
+  pointer-events: auto;
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--text);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.example-desktop-files ui-icon {
+  display: block;
+  margin: 0 auto 4px;
+  color: var(--accent);
+}
+
+.example-desktop-files button:hover,
+.example-desktop-files button:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+}

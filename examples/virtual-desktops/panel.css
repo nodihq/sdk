@@ -1,0 +1,28 @@
+.example-desktops {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-menu);
+}
+
+.example-desktops button {
+  width: 40px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.example-desktops button:hover { background: var(--surface-hover); }
+.example-desktops button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}

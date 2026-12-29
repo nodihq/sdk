@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "example.virtual-desktops",
+  "name": "Virtual Desktops",
+  "description": "Switch between three desktops and move groups of windows together.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "backend": null,
+  "panel": { "script": "panel.js", "style": "panel.css" },
+  "permissions": {
+    "panel": true,
+    "devices": false,
+    "internet": false,
+    "system_access": "none",
+    "capabilities": []
+  }
+}

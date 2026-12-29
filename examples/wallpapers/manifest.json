@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "example.wallpapers",
+  "name": "Wallpapers",
+  "description": "Choose a landscape in Settings.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "backend": null,
+  "panel": { "script": "panel.js", "style": "panel.css" },
+  "permissions": {
+    "panel": true,
+    "devices": false,
+    "internet": false,
+    "system_access": "none",
+    "capabilities": []
+  }
+}

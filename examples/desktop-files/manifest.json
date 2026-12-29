@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "example.desktop-files",
+  "name": "Desktop Files",
+  "description": "Open and copy files from a device folder on the desktop.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "backend": null,
+  "panel": { "script": "panel.js", "style": "panel.css" },
+  "permissions": {
+    "panel": true,
+    "devices": true,
+    "internet": false,
+    "system_access": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["list", "read", "write", "copy"] }
+    ]
+  }
+}

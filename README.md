@@ -1,6 +1,6 @@
 # Nodi SDK
 
-This repository contains the Go package for Nodi plugins, the plugin reference and three examples.
+This repository contains the Go package for Nodi plugins, the plugin reference and six examples.
 JavaScript backends, window pages and [panel plugins](docs/panel.md) use the SDK that Nodi provides.
 They need no Go module.
 
@@ -103,11 +103,17 @@ Run these commands from the repository root. Only [Device History](examples/hist
 [Saved Links](examples/links/README.md) uses JavaScript. [Window Controls](examples/window-controls/README.md)
 has no backend.
 
+The [Virtual Desktops](examples/virtual-desktops/README.md), [Desktop Files](examples/desktop-files/README.md)
+and [Wallpapers](examples/wallpapers/README.md) examples run in the Control Panel. Refresh the panel after installation.
+
 ```sh
 GOOS=wasip1 GOARCH=wasm CGO_ENABLED=0 go build -buildmode=c-shared -o examples/history/main.wasm ./examples/history
 nodi plugin pack examples/history -o history-1.0.0.zip
 nodi plugin pack examples/links -o links-1.0.0.zip
 nodi plugin pack examples/window-controls -o window-controls.zip
+nodi plugin pack examples/virtual-desktops -o virtual-desktops.zip
+nodi plugin pack examples/desktop-files -o desktop-files.zip
+nodi plugin pack examples/wallpapers -o wallpapers.zip
 ```
 
 Run `go test ./...` for the Go tests and `node --test examples/tests/*.test.js` with Node.js 24 or later

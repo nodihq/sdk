@@ -9,26 +9,26 @@
     "schema": { "const": 1, "description": "Nodi manifest and SDK version." },
     "id": { "$ref": "#/definitions/pluginId" },
     "name": {
-      "$comment": "Check ASCII and full-width spellings here. Nodi also applies Unicode normalization and case folding.",
+      "$comment": "Nodi checks reserved names after Unicode normalization and case folding.",
       "allOf": [
         { "$ref": "#/definitions/displayName" },
         { "not": { "anyOf": [
-          { "pattern": "^[NnＮｎ][OoＯｏ][DdＤｄ][IiＩｉ]$" },
-          { "pattern": "^[SsＳｓ][EeＥｅ][TtＴｔ][TtＴｔ][IiＩｉ][NnＮｎ][GgＧｇ][SsＳｓ]$" },
-          { "pattern": "^[PpＰｐ][LlＬｌ][UuＵｕ][GgＧｇ][IiＩｉ][NnＮｎ][SsＳｓ]$" },
-          { "pattern": "^[NnＮｎ][OoＯｏ][TtＴｔ][IiＩｉ][FfＦｆ][IiＩｉ][CcＣｃ][AaＡａ][TtＴｔ][IiＩｉ][OoＯｏ][NnＮｎ][SsＳｓ]$" },
-          { "pattern": "^[DdＤｄ][EeＥｅ][VvＶｖ][IiＩｉ][CcＣｃ][EeＥｅ][SsＳｓ]$" },
-          { "pattern": "^[CcＣｃ][LlＬｌ][OoＯｏ][CcＣｃ][KkＫｋ]$" },
-          { "pattern": "^[NnＮｎ][OoＯｏ][TtＴｔ][EeＥｅ][SsＳｓ]$" },
-          { "pattern": "^[MmＭｍ][OoＯｏ][NnＮｎ][IiＩｉ][TtＴｔ][OoＯｏ][RrＲｒ]$" },
-          { "pattern": "^[TtＴｔ][EeＥｅ][RrＲｒ][MmＭｍ][IiＩｉ][NnＮｎ][AaＡａ][LlＬｌ]$" },
-          { "pattern": "^[FfＦｆ][IiＩｉ][LlＬｌ][EeＥｅ][SsＳｓ]$" }
+          { "pattern": "^[Nn][Oo][Dd][Ii]$" },
+          { "pattern": "^[Ss][Ee][Tt][Tt][Ii][Nn][Gg][Ss]$" },
+          { "pattern": "^[Pp][Ll][Uu][Gg][Ii][Nn][Ss]$" },
+          { "pattern": "^[Nn][Oo][Tt][Ii][Ff][Ii][Cc][Aa][Tt][Ii][Oo][Nn][Ss]$" },
+          { "pattern": "^[Dd][Ee][Vv][Ii][Cc][Ee][Ss]$" },
+          { "pattern": "^[Cc][Ll][Oo][Cc][Kk]$" },
+          { "pattern": "^[Nn][Oo][Tt][Ee][Ss]$" },
+          { "pattern": "^[Mm][Oo][Nn][Ii][Tt][Oo][Rr]$" },
+          { "pattern": "^[Tt][Ee][Rr][Mm][Ii][Nn][Aa][Ll]$" },
+          { "pattern": "^[Ff][Ii][Ll][Ee][Ss]$" }
         ] } }
       ]
     },
     "author": {
       "anyOf": [{ "const": "" }, { "$ref": "#/definitions/displayName" }],
-      "not": { "pattern": "^[NnＮｎ][OoＯｏ][DdＤｄ][IiＩｉ]$" }
+      "not": { "pattern": "^[Nn][Oo][Dd][Ii]$" }
     },
     "category": { "enum": ["productivity", "utilities", "system", "developer-tools", "media", "other", ""] },
     "description": {
@@ -56,42 +56,6 @@
     "themes": {
       "type": "object", "additionalProperties": false,
       "description": "Up to 32 themes with unique IDs across both modes.",
-      "$comment": "The two arrays share a limit. Each alternative divides 32 slots between them.",
-      "anyOf": [
-        { "properties": { "light": { "maxItems": 0 }, "dark": { "maxItems": 32 } } },
-        { "properties": { "light": { "maxItems": 1 }, "dark": { "maxItems": 31 } } },
-        { "properties": { "light": { "maxItems": 2 }, "dark": { "maxItems": 30 } } },
-        { "properties": { "light": { "maxItems": 3 }, "dark": { "maxItems": 29 } } },
-        { "properties": { "light": { "maxItems": 4 }, "dark": { "maxItems": 28 } } },
-        { "properties": { "light": { "maxItems": 5 }, "dark": { "maxItems": 27 } } },
-        { "properties": { "light": { "maxItems": 6 }, "dark": { "maxItems": 26 } } },
-        { "properties": { "light": { "maxItems": 7 }, "dark": { "maxItems": 25 } } },
-        { "properties": { "light": { "maxItems": 8 }, "dark": { "maxItems": 24 } } },
-        { "properties": { "light": { "maxItems": 9 }, "dark": { "maxItems": 23 } } },
-        { "properties": { "light": { "maxItems": 10 }, "dark": { "maxItems": 22 } } },
-        { "properties": { "light": { "maxItems": 11 }, "dark": { "maxItems": 21 } } },
-        { "properties": { "light": { "maxItems": 12 }, "dark": { "maxItems": 20 } } },
-        { "properties": { "light": { "maxItems": 13 }, "dark": { "maxItems": 19 } } },
-        { "properties": { "light": { "maxItems": 14 }, "dark": { "maxItems": 18 } } },
-        { "properties": { "light": { "maxItems": 15 }, "dark": { "maxItems": 17 } } },
-        { "properties": { "light": { "maxItems": 16 }, "dark": { "maxItems": 16 } } },
-        { "properties": { "light": { "maxItems": 17 }, "dark": { "maxItems": 15 } } },
-        { "properties": { "light": { "maxItems": 18 }, "dark": { "maxItems": 14 } } },
-        { "properties": { "light": { "maxItems": 19 }, "dark": { "maxItems": 13 } } },
-        { "properties": { "light": { "maxItems": 20 }, "dark": { "maxItems": 12 } } },
-        { "properties": { "light": { "maxItems": 21 }, "dark": { "maxItems": 11 } } },
-        { "properties": { "light": { "maxItems": 22 }, "dark": { "maxItems": 10 } } },
-        { "properties": { "light": { "maxItems": 23 }, "dark": { "maxItems": 9 } } },
-        { "properties": { "light": { "maxItems": 24 }, "dark": { "maxItems": 8 } } },
-        { "properties": { "light": { "maxItems": 25 }, "dark": { "maxItems": 7 } } },
-        { "properties": { "light": { "maxItems": 26 }, "dark": { "maxItems": 6 } } },
-        { "properties": { "light": { "maxItems": 27 }, "dark": { "maxItems": 5 } } },
-        { "properties": { "light": { "maxItems": 28 }, "dark": { "maxItems": 4 } } },
-        { "properties": { "light": { "maxItems": 29 }, "dark": { "maxItems": 3 } } },
-        { "properties": { "light": { "maxItems": 30 }, "dark": { "maxItems": 2 } } },
-        { "properties": { "light": { "maxItems": 31 }, "dark": { "maxItems": 1 } } },
-        { "properties": { "light": { "maxItems": 32 }, "dark": { "maxItems": 0 } } }
-      ],
       "properties": {
         "light": { "$ref": "#/definitions/themeList" },
         "dark": { "$ref": "#/definitions/themeList" }
@@ -309,7 +273,7 @@
     },
     "jsonType": { "enum": ["object", "array", "string", "number", "integer", "boolean", "null"] },
     "themeList": {
-      "type": "array", "uniqueItems": true,
+      "type": "array", "maxItems": 32, "uniqueItems": true,
       "items": {
         "type": "object", "additionalProperties": false, "required": ["id", "name", "file"],
         "properties": {

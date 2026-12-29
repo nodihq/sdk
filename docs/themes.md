@@ -1,0 +1,346 @@
+# Themes
+
+A theme changes the colors, typography, spacing, borders, shadows, title bar layout, icons, cursors
+and fonts of the Nodi Control Panel and all apps that use the shared styles. Themes require no
+permissions.
+
+## A minimal theme
+
+Create a directory called `paper-theme` with two files. Keep the directory outside any zip output
+path.
+
+**`paper-theme/manifest.json`**
+
+```json
+{
+  "schema": 1,
+  "id": "example.paper-theme",
+  "name": "Paper Theme",
+  "description": "Warm light theme for the Control Panel.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "backend": null,
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "system_access": "none",
+    "capabilities": []
+  },
+  "themes": {
+    "day": {
+      "name": "Paper Day",
+      "mode": "light",
+      "values": {
+        "surface": "#fbf8f2",
+        "surface-subtle": "#f1eadf",
+        "text": "#2a241d",
+        "text-secondary": "#6c6154",
+        "accent": "#8a4b12",
+        "on-accent": "#ffffff",
+        "desktop-background": "#e9e0d2"
+      }
+    }
+  }
+}
+```
+
+**`paper-theme/icon.svg`**
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#f1eadf"/>
+  <circle cx="32" cy="32" r="16" fill="#8a4b12"/>
+</svg>
+```
+
+Start Nodi on a device in a network, then pack or run the directory in development mode:
+
+```sh
+nodi plugin pack paper-theme -o paper-theme.zip
+nodi plugin dev paper-theme
+```
+
+Select **Paper Day** in the Control Panel:
+
+- Open **Settings → Appearance → Theme** and choose **Paper Day** under **Light theme**.
+- Or open **Plugins → Themes**, select **Paper Theme**, and click **Use** next to **Paper Day**.
+  If your appearance mode is pinned to Dark, clicking **Use** on a light theme also switches to Light
+  so you see it immediately.
+
+While `nodi plugin dev` is running, edit `manifest.json` (for example, change `accent` to `#1d6f5c`)
+and save. Nodi repacks the directory automatically and updates the Control Panel and open app
+windows live—no page refresh is needed. Press `Ctrl+C` to stop `dev` and return to the built-in
+**Nodi** theme.
+
+To install the packaged theme on all devices in your network:
+
+```sh
+nodi plugin install paper-theme.zip
+```
+
+## Multiple themes and defaults
+
+A single package can declare up to 32 themes under `themes`. Each key uses 1 to 64 lowercase
+letters, digits, underscores or hyphens, starting and ending with a letter or digit.
+
+Every theme requires:
+
+- `name`: display name (1 to 40 printable characters, one line, no edge or double spaces).
+- `mode`: `"light"` or `"dark"`. Users pick light themes in the **Light theme** slot and dark
+  themes in the **Dark theme** slot, so a package can provide a matching pair (or several variants).
+
+Every other field (`values`, `icons`, `apps`, `cursors`, `fonts`) is optional. Any token omitted
+from `values` keeps Nodi's default.
+
+Many component tokens derive from base tokens through `var()` references. For example, changing
+`accent` automatically updates primary buttons, selected rows, focus indicators, switches, sliders,
+progress bars, active ports, snap previews and selected menu items. Start by adjusting the base
+tokens (`surface`, `surface-subtle`, `surface-hover`, `surface-active`, `border`, `text`,
+`text-secondary`, `accent`, `on-accent`), and only override component tokens where you want them to
+differ.
+
+See [Theme tokens](theme-tokens.md) for all 317 tokens, and
+[Default Theme](../examples/default-theme/README.md) for a complete reference manifest with both
+light and dark defaults.
+
+## Token values
+
+Each entry in `values` maps a token name (without the leading `--`) to a value matching its type in
+[Theme tokens](theme-tokens.md):
+
+| Type | Accepted values in `manifest.json` | How Nodi applies it |
+|---|---|---|
+| `color` | CSS color string (`#8a4b12`, `rgb(…)`, `oklch(…)`, `color-mix(…)`) or `var(--name)` | CSS custom property |
+| `length` | Finite number in CSS pixels (`44`) or standalone `var(--name)` | `<n>px` |
+| `time` | Finite number in milliseconds (`150`) or standalone `var(--name)` | `<n>ms` |
+| `number` | Finite number (`0.9`, `600`) or standalone `var(--name)` | Unitless CSS value |
+| `shadow` | CSS `box-shadow` string (or `"none"`) or `var(--name)` | CSS custom property |
+| `font` | CSS `font-family` stack string or `var(--name)` | CSS custom property |
+| `easing` | CSS timing function (`cubic-bezier(…)`, `linear`, `steps(…)`) or `var(--name)` | CSS custom property |
+| `choice` | One of the token's allowed strings (for example `"left"` or `"right"`) | Read by the Control Panel |
+| `flag` | Boolean (`true` or `false`) | Read by the Control Panel |
+| `list` | Array of unique allowed strings (for example `["close", "minimize", "maximize"]`) | Read by the Control Panel |
+
+### Using `var(--name)` references
+
+Any CSS token (`color`, `length`, `time`, `number`, `shadow`, `font`, `easing`) can reference
+another CSS token with `var(--name)`:
+
+- Numeric tokens (`length`, `time`, `number`) accept only a standalone `var(--name)` of the same
+  type.
+- Color and shadow strings can embed `var(--name)` inside allowed functions such as
+  `color-mix(in srgb, var(--accent) 18%, transparent)`. Shadow values may reference `shadow`,
+  `color` and `length` tokens.
+- **Fallback values are not allowed.** Write `var(--accent)`, not `var(--accent, #0066cc)`.
+- **Circular references are rejected**, including cycles through default values (for example,
+  setting `text` to `var(--button-text)` when `button-text` defaults to `var(--text)`).
+- Panel-only tokens (`choice`, `flag`, `list`) cannot use `var()` and cannot be referenced by
+  `var()`.
+
+### Title bar controls
+
+`titlebar-buttons` sets whether window buttons sit on the `"left"` or `"right"`. If you set
+`titlebar-buttons` to `"left"` and omit `titlebar-controls`, Nodi orders the buttons
+`["close", "minimize", "maximize"]`. If you set `titlebar-controls` explicitly, Nodi shows only the
+listed buttons in that exact order regardless of side.
+
+### Rejected syntax
+
+Because themes require no permissions, Nodi restricts what token values can contain so a theme
+cannot load external URLs or inject CSS rules:
+
+- `null` and nested objects are rejected. Strings must be 1 to 1024 UTF-8 bytes on a single
+  printable line.
+- These characters are forbidden in every string value: `\`, `;`, `{`, `}`, `@`, `!`, `<` and `/*`.
+- Quotes (`"` and `'`) and non-ASCII characters are allowed only in `font` tokens.
+- Quotes and parentheses must be balanced. Every CSS function must be in the allowlist:
+  `rgb`, `rgba`, `hsl`, `hsla`, `oklch`, `oklab`, `color-mix`, `light-dark`, `var`, `cubic-bezier`,
+  `linear` and `steps`.
+- Functions such as `url()`, `image-set()`, `src()`, `element()`, `attr()` and `env()` are always
+  rejected. Bundle images and fonts using the dedicated manifest fields below.
+- At run time, Nodi expands all `var()` references before applying them. Any value whose expanded
+  string exceeds 4096 UTF-8 bytes or fails the browser's `CSS.supports()` check is ignored and falls
+  back to Nodi's default, with a warning in the browser console.
+
+## Icons, apps, cursors and fonts
+
+Every asset path starts at the package root without a leading slash, must exist as a regular file in
+the zip, cannot contain `#`, and must stay outside `native/`.
+
+Here is a complete manifest using all four asset fields:
+
+```json
+{
+  "schema": 1,
+  "id": "example.paper-assets",
+  "name": "Paper Assets",
+  "description": "Theme with custom interface icons, app icons, cursors and fonts.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "backend": null,
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "system_access": "none",
+    "capabilities": []
+  },
+  "themes": {
+    "day": {
+      "name": "Paper Day",
+      "mode": "light",
+      "values": {
+        "accent": "#8a4b12",
+        "font": "\"Paper Sans\", sans-serif"
+      },
+      "icons": {
+        "x": "icons/close.svg",
+        "minus": "icons/minimize.svg"
+      },
+      "apps": {
+        "files": "apps/files.svg",
+        "nodi.settings": "apps/settings.svg"
+      },
+      "cursors": {
+        "pointer": { "image": "cursors/pointer.png", "x": 6, "y": 2 }
+      },
+      "fonts": [
+        {
+          "family": "Paper Sans",
+          "file": "fonts/paper-sans.woff2",
+          "weight": "400 700",
+          "style": "normal"
+        }
+      ]
+    }
+  }
+}
+```
+
+### Interface icons (`icons`)
+
+Maps `<ui-icon>` names to `.svg` files in the package. Nodi renders custom interface icons as CSS
+masks using `currentColor`, so they automatically match text and button colors and never run scripts
+or load external resources. If an icon fails to load, Nodi keeps the built-in icon. Unrecognized icon
+names are ignored at run time.
+
+Key names must match `^[a-z]([a-z0-9-]*[a-z0-9])?$` (at most 64 bytes). The built-in `<ui-icon>`
+names are:
+
+`app-window`, `archive`, `arrow-down`, `arrow-left`, `arrow-right`, `arrow-up`, `ban`, `bell`,
+`calendar`, `camera`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`,
+`chevrons-up-down`, `circle-alert`, `circle-check`, `circle-exclamation-point`,
+`circle-question-mark`, `circle-x`, `clipboard`, `clock`, `copy`, `cpu`, `download`, `ellipsis`,
+`ellipsis-vertical`, `external-link`, `eye`, `eye-off`, `file`, `file-text`, `folder`,
+`folder-open`, `folder-plus`, `funnel`, `globe`, `grip-vertical`, `hard-drive`, `house`, `image`,
+`images`, `info`, `key`, `laptop`, `layout-grid`, `link`, `list`, `list-checks`, `loader-circle`,
+`lock`, `lock-open`, `log-in`, `log-out`, `mail`, `maximize-2`, `memory-stick`, `menu`,
+`minimize-2`, `minus`, `monitor`, `moon`, `network`, `palette`, `pause`, `pencil`, `pin`, `play`,
+`plug`, `plus`, `power`, `puzzle`, `redo-2`, `refresh-cw`, `rotate-ccw`, `rotate-ccw-clock`,
+`save`, `scissors`, `search`, `server`, `settings`, `shapes`, `share-2`, `shield`,
+`sliders-horizontal`, `smartphone`, `square`, `square-terminal`, `star`, `sun`, `tag`, `terminal`,
+`trash`, `triangle-exclamation-point`, `undo-2`, `upload`, `user`, `users`, `volume-2`, `volume-x`,
+`wifi`, `wifi-off`, `wrench`, `x`, `zoom-in`, `zoom-out`.
+
+### App icons (`apps`)
+
+Maps app IDs to `.svg`, `.png` or `.webp` files in the package. Overrides apply in the launcher,
+window title bars, Plugins and notifications. If an image fails to load, Nodi keeps the app's own
+icon.
+
+Built-in app IDs:
+
+- Apps: `clock`, `files`, `monitor`, `notes`, `terminal`
+- Control Panel windows: `nodi.devices`, `nodi.notifications`, `nodi.plugins`, `nodi.settings`
+
+You can also target any third-party plugin by its manifest `id`.
+
+### Cursors (`cursors`)
+
+Maps cursor names to `{ "image", "x"?, "y"? }`:
+
+- `image`: `.svg` or `.png` file in the package.
+- `x`, `y`: optional non-negative integer hotspot coordinates in pixels (default `0`).
+
+Allowed cursor names: `default`, `pointer`, `text`, `grab`, `grabbing`, `not-allowed`, `ew-resize`,
+`ns-resize`, `nesw-resize`, `nwse-resize`, `col-resize`.
+
+### Fonts (`fonts`)
+
+An array of bundled `.woff2` font faces loaded into both the Control Panel and app windows:
+
+- `family`: printable font family name (1 to 100 characters, no leading or trailing spaces, no
+  quotes or forbidden CSS characters).
+- `file`: `.woff2` file in the package.
+- `weight`: optional `"normal"` (default), `"bold"`, a number from `1` to `1000`, or an ascending
+  range such as `"400 700"`.
+- `style`: optional `"normal"` (default), `"italic"` or `"oblique"`.
+
+After declaring a font face in `fonts`, reference its `family` name in `values.font`,
+`values["font-mono"]` or `values["titlebar-font"]`. Fonts from both the selected light theme and the
+selected dark theme are loaded.
+
+## User settings take priority
+
+In **Settings → Appearance**, the user can override parts of the active theme:
+
+- **Font**: chooses `Theme`, `System`, a locally installed font or a custom font name. A non-Theme
+  choice replaces `font` (leaving `font-mono` untouched).
+- **Font size**: chooses `Theme` or `12 px`–`18 px` for body text (`text-m`). Nodi scales all tokens
+  marked as scaling in [Theme tokens](theme-tokens.md) by `userSize / themeTextM` (control and bar
+  heights do not shrink below their base sizes when the scale factor is less than `1`).
+- **Title bar → Button position**: chooses `Theme`, `Left` or `Right`, overriding
+  `titlebar-buttons`.
+- **Title bar → Title position**: chooses `Theme`, `Left` or `Center`, overriding `titlebar-title`.
+
+Choosing **Theme** restores the theme's own value for that setting.
+
+## What themes do not control
+
+- **Terminal colors**: Terminal keeps its own light and dark color palettes (background, foreground
+  and 16 ANSI colors) so shell output stays legible. Its scrollbar colors and monospace font
+  (`--font-mono`) still follow the theme.
+- **Editor syntax highlighting**: Code syntax highlighting colors are not controlled by UI theme
+  tokens.
+- **Admin dialogs and the password window**: The admin confirmation dialog and the separate admin
+  password input window follow only light and dark mode—never theme tokens, icons or cursors.
+- **Connection wire colors**: Wire colors are chosen per connection. Themes control wire widths,
+  opacity, flowing dots and minimized wire labels.
+
+## Packaging and compatibility
+
+`nodi plugin pack` and `nodi plugin dev` check:
+
+- manifest fields, theme keys, `name` and `mode`;
+- every token name in `values` against Nodi's token registry, its type, `choice`/`list` values,
+  `var()` target types and circular references (including cycles with default values);
+- safety rules on every string value (length, characters, balanced quotes/parentheses, allowed
+  functions, no `var()` fallbacks);
+- that every file in `icons`, `apps`, `cursors` and `fonts` exists in the zip with an allowed
+  extension and lies outside `native/`, and that archive limits pass.
+
+When a package is installed on another version of Nodi whose token registry differs, Nodi does not
+reject the plugin for unknown or changed tokens. Any token that the running version does not
+recognize—or whose type or allowed values no longer match—falls back to Nodi's default with a
+warning in the browser console, while all other tokens and assets apply normally. Security checks
+(forbidden characters, disallowed functions such as `url()`, invalid paths) still apply on every
+version.
+
+## If a theme makes the interface unreadable
+
+If a theme hides text or controls so you cannot switch back in Settings:
+
+- **During `nodi plugin dev`**: press `Ctrl+C` in the terminal running `dev`. The Control Panel
+  returns to the built-in **Nodi** theme immediately.
+- **For an installed theme**: disable the plugin from the command line on any device in the network
+  where Nodi is running:
+
+```sh
+nodi plugin disable example.paper-theme
+```
+
+You can pass either the plugin ID or its name (if unique). Nodi prompts for the admin password
+(or pass `-p`). Disabling applies to all devices in the network and immediately falls back to the
+built-in **Nodi** theme while leaving your saved theme selection intact. Run `nodi plugin list` if
+you need to look up the plugin ID.

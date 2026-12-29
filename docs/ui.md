@@ -40,7 +40,7 @@ Tag names and attributes may change before 1.0.
 | Progress | `<ui-progress value="60"></ui-progress>` (`max` defaults to `100`, unlike native `<progress>` where it is `1`. Omit `value` for indeterminate) |
 | Empty state | `<ui-empty>No items yet.<ui-button slot="actions">Add</ui-button></ui-empty>` |
 | Banner | `<ui-banner variant="caution">Offline.<ui-button slot="actions" size="small">Retry</ui-button></ui-banner>` (`danger`) |
-| Title bar | `<ui-titlebar label="Document"><ui-button slot="actions">Share</ui-button></ui-titlebar>` with its `window` property set to a Nodi window handle |
+| Title bar | `<ui-titlebar label="Document"><ui-button slot="actions">Share</ui-button></ui-titlebar>` with its `window` property set to a Nodi window handle (displays the app icon and buttons according to the active theme) |
 | Key-value facts | `<ui-facts><ui-fact label="Host" mono>laptop</ui-fact></ui-facts>` |
 | Icon | `<ui-icon name="refresh-cw"></ui-icon>` (`size` in positive integer pixels, default `16`). Decorative unless `aria-label` is set. |
 
@@ -94,18 +94,27 @@ becomes part of the label for `right`. Clicking it selects the option. Use a non
 
 ## Styles
 
-The panel sets the theme. These CSS variables follow it.
+The panel applies the active [theme](themes.md) and the user's font and font-size settings. Pages
+that use these CSS variables follow theme, font and light/dark changes automatically.
 
-| Use | Variables |
+Avoid hardcoding pixel heights on rows, buttons or text containers—use `min-height` or the control
+and row height variables (`--control-height`, `--row-height`) so text does not clip when the user
+increases **Font size** in Settings.
+
+| Use | Common variables |
 |---|---|
 | Backgrounds | `--surface`, `--surface-subtle`, `--surface-hover`, `--surface-active`, `--border` |
-| Text | `--text`, `--text-secondary`, `--font`, `--font-mono`, `--text-s` (12 px), `--text-m` (13 px), `--text-l` (15 px), `--text-xl` (20 px) |
+| Text | `--text`, `--text-secondary`, `--font`, `--font-mono`, `--text-xs` (11 px), `--text-s` (12 px), `--text-m` (13 px), `--text-l` (15 px), `--text-xl` (20 px) |
 | Color | `--accent`, `--on-accent`, `--danger`, `--positive`, `--caution`, `--focus`, `--focus-ring` |
-| Scrollbars | `--scrollbar-thumb`, `--scrollbar-thumb-hover`, `--scrollbar-thumb-active` |
+| Controls and rows | `--control-height`, `--control-radius`, `--row-height`, `--row-radius` |
+| Scrollbars | `--scrollbar-size`, `--scrollbar-radius`, `--scrollbar-track`, `--scrollbar-thumb`, `--scrollbar-thumb-hover`, `--scrollbar-thumb-active` |
 | Shadows | `--shadow-window`, `--shadow-window-selected`, `--shadow-menu` |
 | Corners | `--radius-s` (6 px), `--radius-m` (10 px), `--radius-l` (14 px) |
 | Spacing | `--space-1` through `--space-6` (4, 8, 12, 16, 24, 32 px) |
 | Motion | `--motion-fast` (120 ms), `--motion` (180 ms), `--ease`. Both durations are zero with reduced motion. |
+
+Default sizes shown above come from the built-in theme and can change with the active theme or user
+font size. See [Theme tokens](theme-tokens.md) for all 317 tokens.
 
 ## Split views
 

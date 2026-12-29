@@ -29,8 +29,8 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.window.selected` | `true` while this window is the selected one (and uncovered for a plugin window). |
 | `nodi.window.focus(element)` | Focuses `element` while this window is selected. Does nothing otherwise. |
 | `nodi.window.subscribe(fn)` | Calls `fn(visible)` after a change. |
-| `nodi.theme.mode` | `light` or `dark`. The SDK applies it to the page. Most apps need nothing else. |
-| `nodi.theme.subscribe(fn)` | Calls `fn(mode)` after a change. |
+| `nodi.theme.mode` | `light` or `dark`. The SDK applies the mode and active [theme](themes.md) to the page. Most apps need nothing else. |
+| `nodi.theme.subscribe(fn)` | Calls `fn(mode)` when light/dark mode, the active theme or user font settings change. Re-read computed CSS colors here if you draw on a `<canvas>`. |
 | `nodi.notices.attach(content, restoreFocus?)` | Places notices beside the content in the window layout. |
 | `nodi.notices.show({ kind, text, … })` | Adds a notice and returns a handle with `update(changes)` and `close()`. |
 | `nodi.ports.output(name, { element })` | Returns `{ send(value), setAvailable(yes) }`. |
@@ -121,18 +121,21 @@ another open window of this app. Use the ID returned by `nodi.window.open()`. Bo
 | `setOnTop(on)`, `setFrame(frame)` | Change placement above other windows or choose a frame from the manifest values. In a tab group, the first changes the group and the second changes the individual tab's frame for when it leaves the group. |
 | `openMenu({ x, y })` | Opens the panel's window menu at CSS pixel coordinates relative to the calling page. |
 | `close()`, `remove()` | `close()` follows the window's close rule, like the title bar or launcher. `remove()` removes the window and its connections directly. |
-| `bounds`, `state`, `onTop`, `frame` | Read the displayed bounds, state (`normal`, `minimized`, `maximized`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, or `bottom-right`), top placement, and configured frame. |
-| `subscribeState(fn)` | Calls `fn({ bounds, state, onTop, frame, title, titlebar })` on changes. Read the handle for the initial state. Returns an unsubscribe function. A handle for another window receives `null` when that window goes away. |
+| `bounds`, `state`, `onTop`, `frame`, `title`, `iconUrl`, `titlebar` | Read the displayed bounds, state (`normal`, `minimized`, `maximized`, `left`, `right`, `top-left`, `top-right`, `bottom-left`, or `bottom-right`), top placement, configured frame, display title, resolved app icon URL (`null` if none, reflecting any active theme override), and title bar state `{ buttons, centered, height, controls, icon, panelVisible }`. |
+| `subscribeState(fn)` | Calls `fn({ bounds, state, onTop, frame, title, iconUrl, titlebar })` on changes. Read the handle for the initial state. Returns an unsubscribe function. A handle for another window receives `null` when that window goes away. |
 
 An ID from another app or an unknown ID is refused. `setBounds`, `setOnTop`, `setFrame` and `restore`
 leave selection and keyboard focus with the user. `resizable: false` disables edge gestures and keyboard
 resizing. The plugin can still use `setBounds()`. The first press on an unselected plugin window only selects it,
 so a drag started in that press does not move a window without a panel title bar.
 
-Use `titlebar.window = nodi.window` to connect a `<ui-titlebar>`. It follows the panel's button position and
-theme and supplies drag, double-click, right-click and keyboard window controls. It uses the window title
-unless given a `label` attribute. Supply your own buttons in `slot="actions"`. Read `handle.titlebar.panelVisible`
-if you want to hide your bar when the panel displays its title bar, including for groups. For a working example, see
+Use `titlebar.window = nodi.window` to connect a `<ui-titlebar>`. It follows the panel's theme and
+title bar settings—displaying the app icon (`iconUrl`) when `titlebar.icon` is true, placing and
+ordering the buttons according to `titlebar.buttons` and `titlebar.controls`, centering the title
+when `titlebar.centered` is true, and matching `titlebar.height`—and supplies drag, double-click,
+right-click and keyboard window controls. It uses the window title unless given a `label` attribute.
+Supply your own buttons in `slot="actions"`. Read `handle.titlebar.panelVisible` if you want to hide
+your bar when the panel displays its title bar, including for groups. For a working example, see
 [Window Controls](../examples/window-controls/README.md).
 
 ## Closing a window

@@ -14,9 +14,10 @@ console.log(clock === panel.windows.get(clock.id));
 ```
 
 - `panel.apps.list()` returns `{ id, name, icon, category, windows }` entries in launcher order.
-  `icon` is a URL. `windows` is a copy of the [window type definitions](package.md#windows).
-  Devices, Settings, Plugins and Notifications have category `system`.
-- `panel.apps.subscribe(fn)` calls `fn(list)` on app or order changes. Call `stop()` to unsubscribe.
+  `icon` is a URL (reflecting any active [theme](themes.md#app-icons-apps) override). `windows` is
+  a copy of the [window type definitions](package.md#windows). Devices, Settings, Plugins and
+  Notifications have category `system`.
+- `panel.apps.subscribe(fn)` calls `fn(list)` on app, icon or order changes. Call `stop()` to unsubscribe.
 - `panel.apps.open(id, type = 'main', params = null, { key }?)` opens or selects a window
   and returns its handle immediately. Opening another window from a single-window page can open
   a new browser tab and return `null` here. A browser can block the new tab.
@@ -57,7 +58,7 @@ created inside the callback separately.
 | Property | Value |
 |---|---|
 | `id`, `app`, `type`, `params` | Window ID, app ID, window type and a copy of the opening parameters or `null`. |
-| `title`, `icon` | Current display title and icon URL. |
+| `title`, `icon` | Current display title and icon URL (including any active theme override). |
 | `bounds` | Displayed `{ x, y, width, height }` in CSS pixels from the top left of the desktop. |
 | `state` | `normal`, `minimized`, `maximized` or a snap zone other than `full`. |
 | `onTop`, `frame` | Whether the group stays above ordinary windows, and this tab's configured frame. |
@@ -160,10 +161,13 @@ win.subscribe(current => { if (current) update(); });
 - Use a built-in icon name such as `pin` or `star`, or a URL such as `panel.url('icon.svg')`.
   An SVG URL follows the text color unless `iconColor` is `'original'`. `place` is `'before'`
   (left of the built-in buttons) or `'after'` (right). `disabled` and `hidden` default to false.
-- `win.titlebar.hide(part)` hides `icon`, `title`, `minimize`, `maximize` or `close`.
-  `hidden.remove()` releases your request. Other plugins may still hide that part.
-- Read `buttons` (`left` or `right`), `centered`, `height` in CSS pixels and `panelVisible` on
-  `win.titlebar`. Each tab has its own title bar. Only the current one shows.
+- `win.titlebar.hide(part)` hides `icon`, `title`, `minimize`, `maximize` or `close` in addition to
+  any parts hidden by the active theme. `hidden.remove()` releases your request. Other plugins may
+  still hide that part.
+- Read `buttons` (`left` or `right`), `centered`, `height` in CSS pixels (including active theme
+  and font-size scaling) and `panelVisible` on `win.titlebar`. These values follow the active
+  [theme](themes.md) and user overrides in **Settings → Appearance → Title bar**. Each tab has its
+  own title bar. Only the current one shows.
 
 To draw the entire bar, use `win.titlebar.replace(render)`. The panel calls `render(element)`
 when your replacement takes over. Return a cleanup function synchronously. It runs when another

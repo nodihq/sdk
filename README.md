@@ -1,7 +1,8 @@
 # Nodi SDK
 
-This repository contains the Go package for Nodi plugins, the plugin reference and six examples.
-JavaScript backends, window pages and [panel plugins](docs/panel.md) use the SDK that Nodi provides.
+This repository contains the Go package for Nodi plugins, the plugin reference and seven examples.
+JavaScript backends, window pages, [panel plugins](docs/panel.md) and [themes](docs/themes.md) use
+the SDK that Nodi provides.
 They need no Go module.
 
 Nodi itself has not been released yet. The API can change until version 1.0.
@@ -101,7 +102,7 @@ nodi plugin dev echo
 
 Run these commands from the repository root. Only [Device History](examples/history/README.md) needs a build.
 [Saved Links](examples/links/README.md) uses JavaScript. [Window Controls](examples/window-controls/README.md)
-has no backend.
+has no backend. [Default Theme](examples/default-theme/README.md) is a complete theme reference manifest.
 
 The [Virtual Desktops](examples/virtual-desktops/README.md), [Desktop Files](examples/desktop-files/README.md)
 and [Wallpapers](examples/wallpapers/README.md) examples run in the Control Panel. Refresh the panel after installation.
@@ -111,6 +112,7 @@ GOOS=wasip1 GOARCH=wasm CGO_ENABLED=0 go build -buildmode=c-shared -o examples/h
 nodi plugin pack examples/history -o history-1.0.0.zip
 nodi plugin pack examples/links -o links-1.0.0.zip
 nodi plugin pack examples/window-controls -o window-controls.zip
+nodi plugin pack examples/default-theme -o default-theme.zip
 nodi plugin pack examples/virtual-desktops -o virtual-desktops.zip
 nodi plugin pack examples/desktop-files -o desktop-files.zip
 nodi plugin pack examples/wallpapers -o wallpapers.zip
@@ -130,6 +132,8 @@ for the JavaScript tests.
 - [Data](docs/data.md)
 - [Window SDK](docs/windows.md)
 - [Panel plugins](docs/panel.md)
+- [Themes](docs/themes.md)
+- [Theme tokens](docs/theme-tokens.md)
 - [Files](docs/files.md)
 - [Menus and dragging](docs/interaction.md)
 - [UI components and styles](docs/ui.md)

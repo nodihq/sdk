@@ -1,7 +1,7 @@
 # Package and manifest
 
-A plugin is one zip file. It can include windows, a backend and a [panel script](panel.md) in any combination. Use
-[`nodi plugin pack`](commands.md#commands) to check the package.
+A plugin is one zip file. It can include windows, a backend, a [panel script](panel.md) and
+[themes](themes.md) in any combination. Use [`nodi plugin pack`](commands.md#commands) to check the package.
 A sandboxed backend uses JavaScript or WebAssembly. A [native plugin](native.md) uses a program built with the Go SDK and runs with the rights of the user who runs Nodi.
 
 ## Manifest
@@ -71,7 +71,8 @@ For a plugin with windows, use a `windows` object like this one.
 ### Top-level fields
 
 Unknown and duplicate fields are refused. Set `backend` to `null` for a plugin without a backend
-and `windows` to `{}` for a plugin without windows. Include at least one window, a backend or `panel`.
+and `windows` to `{}` for a plugin without windows. Include at least one window, a backend, `panel`
+or `themes`.
 
 - Set `schema` to `1`. It covers the manifest and the SDK. A package with a higher schema is refused with the advice to update Nodi.
 - `id` is 1 to 64 bytes. Use words of lower-case letters, digits and hyphens that start with a letter, joined by dots.
@@ -119,6 +120,17 @@ Neither path may contain `#`. Keep both outside `native/` in a native plugin.
 
 Set `"panel": true` inside `permissions` too. Without it Nodi refuses the package.
 See [a complete package](panel.md#a-desktop-button) and [what the permission allows](permissions.md#changing-the-control-panel).
+
+### Themes
+
+Add `"themes"` at the top level to provide up to 32 light or dark themes for the Control Panel and
+apps. Theme keys follow the same identifier rules as window names. Each theme requires `name` and
+`mode` (`"light"` or `"dark"`) and may include `values`, `icons`, `apps`, `cursors` and `fonts`.
+
+Themes need no permissions. A theme-only package sets `"windows": {}` and `"backend": null`, omits
+`panel`, and appears in **Plugins → Themes** without an **Open** button or launcher icon.
+See [Themes](themes.md) and [Theme tokens](theme-tokens.md) for the schema, asset rules and full
+token list.
 
 ### Permissions
 

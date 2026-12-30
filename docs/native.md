@@ -27,7 +27,7 @@ Supply a command for each supported system and processor, a fallback command or 
 - **A native plugin runs on a supported device only while System access is on there.** Turning the switch off ends it.
   A device with no matching command shows `Not for this system`.
 - The current directory contains the unpacked programs. The environment is that of
-  Nodi without its own variables. Standard error goes to the log.
+  Nodi without its own variables, plus [`NODI_PLUGIN_DATA_DIR`](backends.md#running). Standard error goes to the log.
 - Register the Go handlers in `init` and call `nodi.Main()` from `main`. Exit when it returns. Standard
   input and output belong to the SDK, so `nodi.Main` sends what the program prints to standard error instead.
   A two-way call begins before its handler runs. A handler registered with `nodi.OnOpen` begins it itself with `call.Start(output)`,

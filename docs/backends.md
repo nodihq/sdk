@@ -5,6 +5,10 @@
 Each backend runs in its own process. Nodi starts it for a call, event or timer. It stops after
 60 seconds without work. A [native backend](native.md) is a program built with the Go SDK. It also requires a supported system and System access.
 
+Nodi sets `NODI_PLUGIN_DATA_DIR` for native backends only. Your plugin creates this directory if needed. Its
+absolute path stays the same across updates. Nodi deletes it with the plugin’s local data. Development sessions
+use a separate directory that is deleted when the session ends.
+
 - Nodi keeps timers and queues calls and events until the process is ready.
 - An active call, event, unanswered request or open two-way call keeps the backend running.
 - Set `alwaysRunning` to keep the backend running when idle.

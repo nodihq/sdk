@@ -15,7 +15,7 @@ Tag names and attributes may change before 1.0.
 |---|---|
 | Button | `<ui-button variant="primary">Save</ui-button>` (default `type` is `button`. `icon` with `aria-label` for icon buttons. `href` for links). Use `aria-disabled="true"` to block activation while keeping focus. |
 | Menu button | `<ui-menu-button>More<ui-menu-item value="rename">Rename…</ui-menu-item></ui-menu-button>` (after `connect()`, listen for `click` on the item. Use `<ui-divider>` between groups.) |
-| Input | `<ui-input type="search" placeholder="Filter"></ui-input>` (`size="large"` for 36 px). The inner input receives `autocapitalize` and `autocorrect`. For `type="date"` and `type="time"`, use native strings such as `2026-12-28` and `03:00` for `value`, `min` and `max`. |
+| Input | `<ui-input type="search" placeholder="Filter"></ui-input>` (`size="large"` for 36 px). The inner input receives `autocapitalize` and `autocorrect`. For `type="date"` and `type="time"`, use native strings such as `2026-12-28` and `03:00` for `value`, `min` and `max`. `type="color"` shows a swatch button and always holds a lowercase `#rrggbb` value. |
 | Multiline input | `<ui-textarea rows="4" value="Notes" aria-label="Notes"></ui-textarea>` (put initial text in `value` and use `area.value` for edits) |
 | Select | `<ui-select value="a"><option value="a">One</option></ui-select>` |
 | Cascading select | `<ui-cascader aria-label="Topic" placeholder="Choose a topic"></ui-cascader>` (set `options` to an array of `{ value, label, icon?, detail?, disabled?, expandable?, children? }` entries) |
@@ -53,7 +53,7 @@ request `close` on the tab with `event.detail.value`. With `addable`, the fixed 
 bar with the button click in `event.detail.sourceEvent`. Both requests bubble. Handle them to change the children
 and update `value`. The bar leaves the children in place. These controls are independent of window grouping.
 
-The panel displays the select, cascader, date and time pickers above app windows. A picker can
+The panel displays the select, cascader, date, time and color pickers above app windows. A picker can
 extend outside the frame, so styles such as `ui-cascader::part(popup)` only apply when the popup
 is local. Keep using the control’s normal properties and events. The SDK opens a local popup if
 the display data exceeds 1 MiB. Labels in a popup show up to 200 characters and preserve the
@@ -63,6 +63,10 @@ For a date or time, type in the field or use its button or Alt+Down. The picker 
 `max`, `step` and `required`. Time steps are in seconds. Steps below 60 add a seconds column.
 Use the arrow keys to move, Page Up and Page Down to change months, and Shift with either key
 to change years. Escape cancels.
+
+For a color, listen for `input` to preview while the user drags and for `change` to save the released or
+confirmed color. Escape restores the color from before the picker opened and sends `input`, plus `change`
+if a color was already saved while it was open. Clicking outside keeps the current color.
 
 The cascader's `value` is a path of option values, submitted as JSON. Listen for `change` when a user selects a leaf.
 On `expand`, if `event.detail.loaded` is false, pass `event.detail.path` to `setChildren(path, items)` or `setError(path, message)`.

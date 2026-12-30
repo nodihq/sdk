@@ -14,6 +14,7 @@ console.log(clock === panel.windows.get(clock.id));
 ```
 
 - `panel.apps.list()` returns `{ id, name, icon, category, windows }` entries in launcher order.
+  Pages follow one another and each folder expands in place into its apps.
   `icon` is a URL (reflecting any active [theme](themes.md#app-icons-apps) override). `windows` is
   a copy of the [window type definitions](package.md#windows). Devices, Settings, Plugins and
   Notifications have category `system`.

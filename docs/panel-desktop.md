@@ -231,15 +231,32 @@ const stop = panel.notices.subscribe(update);
 ```
 
 - `panel.launcher.open()` opens the current launcher and returns nothing.
-- `panel.launcher.replace({ button, open?, target? })` hides the original button. Mount your
-  element and handle clicks yourself. Supply `open()` to draw your own launcher using
-  [the app list](panel-windows.md#apps). Otherwise the built-in launcher opens.
+- `panel.launcher.replace({ button?, open?, target? })` uses the most recent replacement's
+  `open` and `target`. Without `button`, it keeps the most recent button still registered,
+  or the built-in button. If you supply a button, mount it and handle clicks yourself.
+- Supply `open()` to draw your own launcher using [the app list](panel-windows.md#apps).
+  The launcher options in Settings apply only to the built-in launcher, which opens when
+  you omit `open`.
 - `target(win)` returns an HTML element for this window's minimize animation and wire endpoints.
-  The default is `button`. On minimize, focus goes to the target, then to the button if the target
-  cannot take focus. Wire labels at different targets may overlap.
+  Returning `null` or omitting `target` uses the current button. On minimize, focus goes to
+  the target, then to the button if the target cannot take focus. Wire labels at different
+  targets may overlap.
 - Call `launcher.update()` after moving a button or changing targets. `launcher.remove()` restores
   the previous launcher. Call `stop()` and `layer.remove()` to remove your listener and button.
   Draw your own unread indicator. A single-window page ignores launcher calls.
+
+To change only where Clock minimizes, keep the launcher button and add a separate Clock button.
+
+```js
+const layer = panel.desktop.addLayer({ above: true });
+const clock = document.createElement('button');
+clock.textContent = 'Clock';
+clock.onclick = () => panel.apps.open('clock');
+layer.element.append(clock);
+const launcher = panel.launcher.replace({
+  target: win => win.app === 'clock' ? clock : null,
+});
+```
 
 ## Wires
 

@@ -1,6 +1,6 @@
 # Page navigation
 
-Use `<ui-navigation>` for a list and its detail pages in one window. Use an address such as
+Use `<ui-pages>` for a list and its detail pages in one window. Use an address such as
 `main/details` to reach a page from another window or a panel script. Both work within your
 plugin and leave the browser URL and history alone.
 
@@ -14,20 +14,20 @@ height so each page can scroll independently. Here it fills the window.
 <link rel="stylesheet" href="/sdk/app.css">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="main.js"></script>
-<ui-navigation>
+<ui-pages>
   <ui-page name="home">
     <ui-button id="paper">Paper</ui-button>
   </ui-page>
   <ui-page name="details" label="Details">
     <p id="description"></p>
   </ui-page>
-</ui-navigation>
+</ui-pages>
 ```
 
 In `style.css`, set the height and add space around the content.
 
 ```css
-ui-navigation { height: 100vh; }
+ui-pages { height: 100vh; }
 #paper, #description { margin: var(--space-3); }
 ```
 
@@ -39,7 +39,7 @@ import '/sdk/ui.js';
 import { connect } from '/sdk/nodi.js';
 
 const nodi = await connect();
-const navigation = document.querySelector('ui-navigation');
+const navigation = document.querySelector('ui-pages');
 const details = document.querySelector('ui-page[name="details"]');
 details.addEventListener('enter', event => {
   const { params } = event.detail;
@@ -50,7 +50,7 @@ navigation.window = nodi.window;
 await nodi.ready();
 ```
 
-Click **Paper** and then **Back**. Each page belongs to its nearest `<ui-navigation>`,
+Click **Paper** and then **Back**. Each page belongs to its nearest `<ui-pages>`,
 even through layout elements such as `<ui-split>`. The first page is home. Give each page
 a unique `name` within its navigation. A detail page has a Back button and a title from
 its `label`. Change the label while the page is open or put content in `slot="header"` to
@@ -80,14 +80,14 @@ navigation. Mouse Back goes back one page in the innermost visible navigation th
 go back. When the outer navigation is wide, the search includes every visible pane.
 
 ```html
-<ui-navigation id="outer">
+<ui-pages id="outer">
   <ui-split>
     <ui-page name="folders" slot="sidebar">
       <div slot="header">Folders</div>
       <ui-button id="inbox">Inbox</ui-button>
     </ui-page>
     <ui-page name="mail">
-      <ui-navigation id="inner">
+      <ui-pages id="inner">
         <ui-split>
           <ui-page name="list" slot="sidebar">
             <div slot="header">Inbox</div>
@@ -95,10 +95,10 @@ go back. When the outer navigation is wide, the search includes every visible pa
           </ui-page>
           <ui-page name="message" label="Welcome">Your first message</ui-page>
         </ui-split>
-      </ui-navigation>
+      </ui-pages>
     </ui-page>
   </ui-split>
-</ui-navigation>
+</ui-pages>
 ```
 
 Use this script with the markup above. Link the same stylesheets as in the first example

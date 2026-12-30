@@ -22,7 +22,7 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.app` | `{ id, name, version }`. |
 | `nodi.window` | `{ id, type, params }` of this window |
 | `nodi.open(address, params?)` | Opens a [page in your plugin](navigation.md#addresses), including its Settings pages. The promise resolves without a value. |
-| `nodi.window.onOpenPage(fn)` | Registers a [page handler](navigation.md#handling-requests-yourself) before `ready()`. A connected `<ui-navigation>` does this for you. |
+| `nodi.window.onOpenPage(fn)` | Registers a [page handler](navigation.md#handling-requests-yourself) before `ready()`. A connected `<ui-pages>` does this for you. |
 | `nodi.window.open(type, params?, { key }?)` | Opens a window of this app or returns to an existing one. Returns its ID, waiting for a new window's record to be saved even across a lost connection. |
 | `nodi.window.getSession()`, `setSession(value)` | One JSON value per window (up to 256 KiB), local to this browser tab. Survives reload in sessionStorage, never synced. Returns `null` when absent or unavailable. Setting `null` or removing the window here or elsewhere clears it. |
 | `nodi.window.onClose(fn)` | For `close: "ask"`, calls `fn()` when the user presses Close. Return `true` to remove the window or `false` to keep it. The answer for a single window is synchronous. See below for groups. Returns a function that unregisters the handler. |

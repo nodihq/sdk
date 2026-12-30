@@ -26,10 +26,10 @@ Tag names and attributes may change before 1.0.
 | Toolbar | `<ui-toolbar><ui-select>…</ui-select><ui-button slot="end">Clear</ui-button></ui-toolbar>` (`variant="subtle"` for grey bar) |
 | Split view | `<ui-split width="180"><nav slot="sidebar">…</nav><main>…</main></ui-split>` |
 | Tabs | `<ui-tabs aria-label="Files" value="a" addable><ui-tab value="a" closable>Notes</ui-tab><ui-tab value="b">Todo</ui-tab></ui-tabs>` |
-| [Page navigation](navigation.md) | `<ui-navigation><ui-page name="home">…</ui-page><ui-page name="details" label="Details">…</ui-page></ui-navigation>` |
+| [Page navigation](navigation.md) | `<ui-pages><ui-page name="home">…</ui-page><ui-page name="details" label="Details">…</ui-page></ui-pages>` |
 | Sidebar nav | `<ui-nav aria-label="Sections" value="a"><ui-nav-item value="a">General</ui-nav-item></ui-nav>` |
 | Group card | `<ui-group heading="General">…</ui-group>` |
-| Setting row | `<ui-setting label="Theme" description="Follow system"><ui-segmented>…</ui-segmented></ui-setting>` |
+| Row | `<ui-row label="Theme" description="Follow system"><ui-segmented>…</ui-segmented></ui-row>` |
 | Form field | `<ui-field label="Name" hint="Shown in list" error=""><ui-input></ui-input></ui-field>` |
 | Dialog | `<ui-dialog heading="Rename">…<ui-button slot="actions">Cancel</ui-button></ui-dialog>` (call `showModal()` to open and wire Cancel to `close()`) |
 | Divider | `<ui-divider></ui-divider>` |

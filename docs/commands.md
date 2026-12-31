@@ -23,6 +23,14 @@ You can create a project while Nodi is stopped.
 | `theme` | A light and a dark theme |
 | `panel` | A desktop button in the Control Panel |
 
+Choose `javascript` or `go` when the [sandbox](backends.md#sandbox-limits) is enough for your backend.
+The backend can use only what the SDK offers. The same package runs on every supported system.
+
+Choose [`native`](native.md) when your backend needs more than the sandbox allows.
+A native backend is an ordinary program with the rights of the user who runs Nodi.
+It needs a separate build for each system and processor. Once installed, it runs only on devices
+with System access on.
+
 For example, these commands create and run a Go plugin on a device in a network.
 
 ```sh

@@ -35,6 +35,7 @@ See [Opening windows](#opening-windows) for tabs and titles, and [Window control
 | `nodi.theme.subscribe(fn)` | Calls `fn(mode)` when light/dark mode, the active theme or user appearance settings change. Re-read computed CSS colors here if you draw on a `<canvas>`. |
 | `nodi.notices.attach(content, restoreFocus?)` | Places notices beside the content in the window layout. |
 | `nodi.notices.show({ kind, text, … })` | Adds a notice and returns a handle with `update(changes)` and `close()`. |
+| `nodi.previewImage({ image, name, element? })` | [Previews one image](#image-preview) across the control panel. Resolves without a value when the preview closes. |
 | `nodi.ports.output(name, { element })` | Returns `{ send(value), setAvailable(yes) }`. |
 | `nodi.ports.input(name, { element, onValue, onDisconnect? })` | Calls `onValue({ type, value, from: { app, window, port } })`, and `onDisconnect({ from: { window, port } })` when a connection to this input is removed. |
 | `nodi.data.get(key)`, `set(key, value)`, `remove(key)`, `list()` | The app's own data, shared by all its windows and devices. `list` returns keys. A change shows at once in all windows. The promises of `set` and `remove` settle when it is kept, which can take long without a connection, so an app does not wait for them before it goes on. |
@@ -181,7 +182,7 @@ The panel skips all three checks for `system.shell` `attach` when you
 [reconnect to an existing program](#reconnecting-to-a-command). See [Missing login](permissions.md#missing-login).
 
 The panel applies the same checks to `nodi.files.open`, `nodi.devices.copy`, `mkdir`, `rename` and `remove` of `system.files` through
-`nodi.devices.call`, `nodi.microphone.open` and `nodi.openLink`. Only a plugin with `internet` may call `nodi.openLink`.
+`nodi.devices.call`, `nodi.microphone.open`, `nodi.previewImage` and `nodi.openLink`. Only a plugin with `internet` may call `nodi.openLink`.
 It opens at most one page per press or key, and the address must be an `http` or `https` URL that is not the control panel's
 own address. All of it is checked when the request arrives. An app that removes several files therefore sends all
 requests in the handler of the one press, at most 200 of them. The panel holds them and has at most 4 under way at a
@@ -201,6 +202,40 @@ window and gives it focus first. The panel and SDK each wait up to 200 ms for fo
   focus **within the page**, also when the browser itself has none. That holds for one call only: the first `nodi.devices.copy` with the
   `files` of this drop. Another call, another ID, and `Continue` or `Replace`, which the user presses, follow the usual conditions.
   What counts is the event `drop` on the panel's own layer, made by the browser (`isTrusted`).
+
+## Image preview
+
+Call `nodi.previewImage` during a [user action](#user-actions) in the selected, focused window.
+For example, let the user choose an image and press **Preview**.
+
+```html
+<input id="photo" type="file" accept="image/*" aria-label="Photo">
+<button id="preview" type="button">Preview</button>
+```
+
+```js
+document.querySelector('#preview').onclick = async () => {
+  const file = document.querySelector('#photo').files[0];
+  if (file) await nodi.previewImage({ image: file, name: file.name });
+};
+```
+
+Pass a `Blob` (including a `File`) as `image`. To load it after the preview opens, pass a function
+that returns a `Blob` or `Promise<Blob>`. A URL such as the result of `nodi.files.url` is invalid.
+The panel uses `name` for display and download. Give one nonempty filename of at most 1024
+UTF-8 bytes. It cannot be `.` or `..` or contain `/`, `\`, line breaks or control characters.
+Pass a thumbnail element as `element` to animate the preview from and back to it when visible.
+
+The user can zoom, drag an enlarged image, rotate it clockwise or press the percentage to fit
+it to the window. **Download** saves the original. **Copy**, when available, copies the original
+image as PNG. Esc closes the preview and returns focus to the window. Closing or minimizing
+the window also closes its preview.
+
+Invalid or extra options give `BAD_REQUEST`. The panel returns `DENIED` if the window is hidden,
+the user action checks fail or an admin dialog is open. An active preview, menu or drag gives
+`BUSY`. If the loader fails or returns a value other than a `Blob`, the preview shows
+**Cannot open this image.** The same happens if the browser cannot display the image.
+In both cases the promise resolves when the preview closes.
 
 ## Device calls
 

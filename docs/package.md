@@ -192,8 +192,9 @@ its declared entries and file list.
 
 Put `README.md` at the root of the package. Start with a sentence about what the plugin
 does, a screenshot and a few common tasks. Keep build instructions at the end or in a separate file such as
-`DEVELOPMENT.md`. The admin dialog and Plugins show the same Markdown from the package. No manifest field is needed.
-They omit the introduction if the file is missing or larger than 1 MiB.
+`DEVELOPMENT.md`. No manifest field is needed. The admin dialog and Plugins omit the introduction
+if the file is missing or larger than 1 MiB.
+For a [published plugin](publishing.md), commit `README.md` and any screenshots before tagging the release.
 
 - Use `![A saved link](images/links.png)` or `<p align="center"><img src="images/links.png" width="400" alt="A saved link"></p>`.
   Local paths start at the package root, with or without a leading slash. Query strings and fragments are ignored.

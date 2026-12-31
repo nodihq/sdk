@@ -17,6 +17,7 @@ password every time. `PLUGIN` is the ID, or the name if only one has it.
 `pack` checks the manifest, referenced files and archive limits, leaves out names that begin with a dot and `__MACOSX/`, and writes
 `<last word of the ID>-<version>.zip` in the current directory unless `-o FILE` is given. An existing file is not
 overwritten, and the package cannot be written into the plugin directory. Choose another place with `-o`.
+To [publish a plugin](publishing.md), use `-o` to include the full ID in the zip name.
 
 ```
 $ nodi plugin list

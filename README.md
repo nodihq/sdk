@@ -193,6 +193,7 @@ for the JavaScript tests.
 - [UI components and styles](docs/ui.md)
 - [Native plugins](docs/native.md)
 - [Commands and development](docs/commands.md)
+- [Publish a plugin](docs/publishing.md)
 
 ## License
 

@@ -14,6 +14,7 @@ Tag names and attributes may change before 1.0.
 | Component | Shortest markup |
 |---|---|
 | Button | `<ui-button variant="primary">Save</ui-button>` (default `type` is `button`. `icon` with `aria-label` for icon buttons. `href` for links). Use `aria-disabled="true"` to block activation while keeping focus. |
+| Progress button | `<ui-progress-button state="progress" value="42">Download</ui-progress-button>` |
 | Menu button | `<ui-menu-button>More<ui-menu-item value="rename">Rename…</ui-menu-item></ui-menu-button>` (after `connect()`, listen for `click` on the item. Use `<ui-divider>` between groups.) |
 | Input | `<ui-input type="search" placeholder="Filter"></ui-input>` (`size="large"` for 36 px). The inner input receives `autocapitalize` and `autocorrect`. For `type="date"` and `type="time"`, use native strings such as `2026-12-28` and `03:00` for `value`, `min` and `max`. `type="color"` shows a swatch button and always holds a lowercase `#rrggbb` value. |
 | Multiline input | `<ui-textarea rows="4" value="Notes" aria-label="Notes"></ui-textarea>` (put initial text in `value` and use `area.value` for edits) |
@@ -29,12 +30,14 @@ Tag names and attributes may change before 1.0.
 | [Page navigation](navigation.md) | `<ui-pages><ui-page name="home">…</ui-page><ui-page name="details" label="Details">…</ui-page></ui-pages>` |
 | Sidebar nav | `<ui-nav aria-label="Sections" value="a"><ui-nav-item value="a">General</ui-nav-item></ui-nav>` |
 | Group card | `<ui-group heading="General">…</ui-group>` |
+| Plugin card | `<ui-plugin-card><span slot="name">Photos</span><ui-button slot="action">Pin</ui-button></ui-plugin-card>` |
 | Row | `<ui-row label="Theme" description="Follow system"><ui-segmented>…</ui-segmented></ui-row>` |
 | Form field | `<ui-field label="Name" hint="Shown in list" error=""><ui-input></ui-input></ui-field>` |
 | Dialog | `<ui-dialog heading="Rename">…<ui-button slot="actions">Cancel</ui-button></ui-dialog>` (call `showModal()` to open and wire Cancel to `close()`) |
 | Divider | `<ui-divider></ui-divider>` |
 | Status bar | `<ui-statusbar><span>3 items</span><span slot="end">Ready</span></ui-statusbar>` |
 | List and item | `<ui-list><ui-list-item interactive selected>file.txt<span slot="end">12 KB</span></ui-list-item></ui-list>` (`compact` on `ui-list`. Check `event.target === item` to tell row clicks from `slot="end"` controls) |
+| [Virtual list](#virtual-lists) | `<ui-virtual-list aria-label="Files" style="height: 15rem"></ui-virtual-list>` |
 | Tree | `<ui-tree aria-label="Topics"></ui-tree>` (give its parent a height. Call `setChildren(null, items)` with `{ id, text, icon?, expandable?, detail? }` entries and unique string IDs. The optional `detail` string shows a size or count at the right edge.) |
 | Badge | `<ui-badge variant="positive">Ready</ui-badge>` (`accent`, `caution`, `danger`) |
 | Status dot | `<ui-status variant="positive">Direct</ui-status>` (`caution`, `danger` or omit for neutral) |
@@ -44,6 +47,23 @@ Tag names and attributes may change before 1.0.
 | Title bar | `<ui-titlebar label="Document"><ui-button slot="actions">Share</ui-button></ui-titlebar>` with its `window` property set to a Nodi window handle (displays the app icon and buttons according to the active theme) |
 | Key-value facts | `<ui-facts><ui-fact label="Host" mono>laptop</ui-fact></ui-facts>` |
 | Icon | `<ui-icon name="refresh-cw"></ui-icon>` (`size` in positive integer pixels, default `16`). Decorative unless `aria-label` is set. |
+| Image | `<ui-image src="./icon.svg" alt="" style="width: 3rem; height: 3rem"></ui-image>` |
+
+Update `state` and the text inside `ui-progress-button` as the task changes. Listen for `click` to start
+in `idle` (the default) or retry in `failed`. In `idle`, `variant` accepts `primary`, `danger` or `text`.
+In `progress`, the button rounds `value` to a whole percentage and limits it to 0 through 100.
+Hover over it or focus it with the keyboard to show **Cancel**. Touch screens have a separate
+cancel button. Listen for `cancel` directly on `ui-progress-button` to stop the task. The event
+does not bubble. In `busy`, the button shows your text and ignores clicks. `disabled` blocks
+both actions in any state.
+
+Give `ui-plugin-card` a `name` slot and add `icon`, `description`, `badge`, `stars` and `action` as needed.
+Listen for `open` directly on the card to show details. A click, Enter or Space fires `open`, which
+does not bubble. A button in `action` handles its own clicks without opening the card.
+
+Size `ui-image` with CSS. It loads `src` when it comes into view and shows a placeholder if `src`
+is empty or fails to load. Set `alt` to describe the image or use `alt=""` for decoration.
+Style the image with `ui-image::part(image)` and the placeholder with `ui-image::part(placeholder)`.
 
 `ui-tabs.value` selects the child with that value. Give each tab a unique value. Click or use Left, Right, Home
 and End to switch tabs. The list has one Tab stop and scrolls to the selection. When tabs overflow, vertical wheel
@@ -96,6 +116,30 @@ The [Window Controls example](../examples/window-controls/README.md) uses a cust
 To put an icon after an option in `ui-segmented`, add it alongside the options with a slot named
 `after-` followed by the option value. For example, `<ui-icon slot="after-right" name="circle-alert" aria-label="Needs attention"></ui-icon>`
 becomes part of the label for `right`. Clicking it selects the option. Use a non-interactive element.
+
+## Virtual lists
+
+Use `ui-virtual-list` for long lists. Give it a height so it can scroll. In your page module,
+set `renderItem(item, element, index)` to fill or update a row, then assign an array to `items`.
+
+```js
+const list = document.querySelector('ui-virtual-list');
+list.itemKey = 'name';
+list.renderItem = (file, element) => {
+  element.textContent = file.name;
+};
+list.items = Array.from({ length: 1000 }, (_, i) => ({ name: `Photo ${i + 1}.jpg` }));
+```
+
+By default the list measures each row. For a fixed height in pixels, set `itemHeight` or
+`item-height`. Rows far from view can be removed, so keep their state in your data. To keep
+focus on the same item when the array changes, give each item a stable, unique key. Set
+`itemKey` to a property name (also accepted as `item-key`) or a function that takes `(item, index)`
+and returns a string or number. The default key is the index.
+
+Use Up, Down, Page Up, Page Down, Home and End to move between rows. Call
+`list.scrollToIndex(index, { align })` with a zero-based index and `start`, `center`, `end` or
+`auto` (the default) to bring a row into view.
 
 ## Styles
 

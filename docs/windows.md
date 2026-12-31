@@ -63,6 +63,10 @@ A window just opened here gets autoplay. A restored window or one from another c
 before `play()` succeeds. Minimizing hides the window and leaves it running.
 A plugin window has no network access. The panel refuses navigation to another site. Use [a backend](backends.md) for network requests.
 
+Plugin windows can run WebAssembly in versions of Nodi newer than 0.1.2.
+Bundle the WebAssembly bytes in a JavaScript module because the window cannot use `fetch` to load
+a `.wasm` file. The sandbox still blocks `eval` and `new Function`.
+
 A frame can use bundled fonts and data URLs for fonts. To run a worker, put its source in a string
 in a module and use `new Worker(URL.createObjectURL(blob))`. Workers inherit the network restrictions.
 Bundle that source as a classic script, for example with `--format=iife` in esbuild. Chrome does not start

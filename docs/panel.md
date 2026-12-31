@@ -225,6 +225,9 @@ Bundle scripts, styles, fonts and media. The panel allows data URLs for fonts an
 for images and media, and HTTPS images. You cannot fetch outside URLs or open external WebSockets
 directly, even with `internet`. Use [your backend](backends.md#internet-access) for network requests.
 
+Scripts in the Control Panel cannot run WebAssembly. If you need it, run it in a
+[plugin window](windows.md#window-lifetime).
+
 ## Unstable APIs
 
 `panel.unstable` exposes objects the panel uses itself. **They may change or disappear at any time.**

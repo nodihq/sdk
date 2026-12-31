@@ -44,7 +44,7 @@ Examples of errors
 
 - `photos.zip is not a plugin: it has no manifest.json at the top`
 - `the package is not valid: "backend/con.js" cannot be a file name on Windows`
-- `the package is not valid: "id" in manifest.json must be lower-case words joined by dots, with at most 64 bytes`
+- `the package is not valid: "id" in manifest.json is reserved`
 - `the package is not valid: "permissions.capabilities[0].name" in manifest.json uses system.files without asking for system access`
 - `this plugin needs a newer nodi`
 - `no plugin acme.photos is installed`

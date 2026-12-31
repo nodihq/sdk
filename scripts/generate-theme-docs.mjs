@@ -494,7 +494,7 @@ function generateThemeSchema(tokens) {
       },
       apps: {
         type: 'object',
-        propertyNames: { pattern: '^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$', maxLength: 64 },
+        propertyNames: { pattern: '^[a-z0-9][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$', maxLength: 64 },
         additionalProperties: asset('svg|png|webp'),
       },
       cursors: {

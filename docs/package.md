@@ -77,7 +77,8 @@ or `themes`.
 
 - The optional `$schema` string enables [editor hints](../README.md#editor-setup). Nodi ignores it.
 - Set `schema` to `1`. It covers the manifest and the SDK. A package with a higher schema is refused with the advice to update Nodi.
-- `id` is 1 to 64 bytes. Use words of lower-case letters, digits and hyphens that start with a letter, joined by dots.
+- `id` is 1 to 64 bytes. Use lowercase letters, digits and hyphens. Separate parts with dots.
+  The first part can start with a letter or digit and can be all digits. Each later part must start with a letter.
   Nodi refuses `nodi`, IDs that begin with `nodi.`, and the IDs of its built-in apps.
 - `name` has 1 to 40 characters and `description` 1 to 200. Both are one line without characters that cannot be
   printed or that change the direction of text. Neither starts nor ends with a space, and a name has no two spaces in

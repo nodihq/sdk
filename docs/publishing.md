@@ -10,7 +10,7 @@ repository's star count. The list updates about every 30 minutes.
    Each `manifest.json` defines one plugin. For several plugins, use separate directories
    such as `photos/manifest.json` and `tags/manifest.json` to keep their files in separate zips.
 3. Start each `id` with the GitHub account or organization that owns the repository.
-   The part before the first dot must match the account name, ignoring case.
+   The part before the first dot must match the account name in lowercase.
    For example, use `acme.photos` for a plugin in `Acme/plugins`.
 
 **Plugins** reads the following files from the release tag. Commit them before you tag the release.

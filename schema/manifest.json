@@ -104,8 +104,8 @@
       "minLength": 1, "maxLength": 40, "pattern": "^(?! |.* $|.*  )"
     },
     "pluginId": {
-      "description": "Lowercase words separated by dots. Built-in IDs and the nodi namespace are reserved.",
-      "type": "string", "maxLength": 64, "pattern": "^(?!nodi(\\.|$))[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
+      "description": "Use lowercase letters, digits and hyphens in parts separated by dots. Only the first part can start with a digit. Built-in IDs and the nodi namespace are reserved.",
+      "type": "string", "maxLength": 64, "pattern": "^(?!nodi(\\.|$))[a-z0-9][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$",
       "not": { "enum": ["clock", "notes", "monitor", "terminal", "files"] }
     },
     "identifier": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9]([a-z0-9_-]*[a-z0-9])?$" },
@@ -154,7 +154,7 @@
     },
     "portType": {
       "type": "string",
-      "pattern": "^(text|number|boolean|time|device|(?!nodi[./])(?=.{1,64}/)[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?)$"
+      "pattern": "^(text|number|boolean|time|device|(?!nodi[./])(?=.{1,64}/)[a-z0-9][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*/[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?)$"
     },
     "port": {
       "type": "object", "additionalProperties": false, "required": ["direction", "label"],
@@ -198,7 +198,7 @@
           "type": "string",
           "anyOf": [
             { "enum": ["system.info", "system.metrics", "system.files", "system.shell"] },
-            { "pattern": "^plugin\\.(?!nodi(\\.|$)|(?:clock|notes|monitor|terminal|files)$)[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$", "maxLength": 71 }
+            { "pattern": "^plugin\\.(?!nodi(\\.|$)|(?:clock|notes|monitor|terminal|files)$)[a-z0-9][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$", "maxLength": 71 }
           ]
         },
         "version": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },

@@ -1,14 +1,22 @@
 # Nodi SDK
 
+Install [Nodi](https://github.com/nodihq/nodi-releases), put `nodi` on your path and run
+
+```sh
+nodi plugin create
+```
+
+Enter your GitHub account and a plugin name, then choose a [template](docs/commands.md#create-a-project).
+Nodi downloads the files from this repository and prints the commands to run in your terminal.
+To run the plugin with `nodi plugin dev`, start Nodi on a device in a network.
+The Go and native templates also need Go 1.26 or later.
+
 This repository contains the Go package for Nodi plugins, the plugin reference and seven examples.
 JavaScript backends, window pages, [panel plugins](docs/panel.md) and [themes](docs/themes.md) use
 the SDK that Nodi provides.
 They need no Go module.
 
 The API can change until version 1.0.
-
-Install [Nodi](https://github.com/nodihq/nodi-releases) and put `nodi` on your path. For a Go backend, install Go 1.26 or later.
-To run a plugin with `nodi plugin dev`, start Nodi on a device in a network.
 
 ## A Go plugin
 
@@ -108,7 +116,8 @@ See the [error code table](docs/backends.md#error-codes) for JavaScript and Go c
 
 ## Editor setup
 
-For JavaScript completion, copy [jsconfig.json](jsconfig.json) and the [editor](editor/)
+Projects made with `nodi plugin create` include JavaScript completion.
+For other projects, copy [jsconfig.json](jsconfig.json) and the [editor](editor/)
 directory into your project root, alongside the plugin directory. For example, put them
 next to `echo/` and pack only `echo/`. If you have a jsconfig already, merge its
 `compilerOptions.paths` with the two mappings here. Adjust the paths if you move `editor/`.
@@ -173,6 +182,8 @@ nodi plugin pack examples/wallpapers -o wallpapers.zip
 
 Run `go test ./...` for the Go tests and `node --test examples/tests/*.test.js` with Node.js 24 or later
 for the JavaScript tests.
+With Go and `nodi` on your path, run `node --test scripts/templates.test.mjs` to build and pack
+every template in [the catalog](templates/index.json).
 
 ## Reference
 

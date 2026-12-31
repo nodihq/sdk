@@ -35,9 +35,11 @@ Use the full `id` and `version` from the manifest for both names.
 
 ### With GitHub Actions
 
-Copy [publish-plugin.yml](../examples/publish-plugin.yml) to `.github/workflows/publish-plugin.yml`.
-For a [native backend](native.md), uncomment the build step and adapt it to compile each
-program listed under `backend.main`. For WebAssembly, use that step to build the `.wasm` file.
+Projects made with `nodi plugin create` already include `.github/workflows/publish-plugin.yml`.
+For other projects, copy [publish-plugin.yml](../examples/publish-plugin.yml) there.
+The workflow runs `go run build.go` if the repository root contains `build.go`, as it does
+for the `go` and `native` templates. For a different build, adapt the commented example
+to compile each program listed under `backend.main` or the WebAssembly file.
 Commit the workflow and your plugin, then push the tag.
 
 ```sh

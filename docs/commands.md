@@ -1,8 +1,45 @@
 # Commands and development
 
+## Create a project
+
+```sh
+nodi plugin create
+```
+
+Enter your GitHub account and a lowercase plugin name. Choose a template by name or number.
+Press Enter to accept each default. Use `-y` to accept all remaining defaults
+(`example.my-plugin` and `window`). Without a terminal, supply both the ID and template or use `-y`.
+Nodi downloads the templates from the `main` branch of [nodihq/sdk](https://github.com/nodihq/sdk).
+You can create a project while Nodi is stopped.
+
+| Template | Project |
+|---|---|
+| `window` | A window only |
+| `javascript` | A window and a JavaScript backend |
+| `go` | A window and a Go backend compiled to WebAssembly |
+| `native` | A window and a native Go program for all five supported platforms |
+| `theme` | A light and a dark theme |
+| `panel` | A desktop button in the Control Panel |
+
+For example, these commands create and run a Go plugin on a device in a network.
+
+```sh
+nodi plugin create Acme.my-photos --template go
+cd my-photos
+go run build.go
+nodi plugin dev my-photos
+```
+
+The new directory must not already exist. It contains the editor files, a [release workflow](publishing.md)
+and a directory of the same name for the plugin. Only pass the inner directory to `dev` and `pack`.
+The example sets the ID to `acme.my-photos` and the display name to **My Photos**.
+Edit the name in `my-photos/manifest.json`. For `go` and `native`, run `go run build.go`
+from the project root after each change to the Go code.
+
 ## Commands
 
 ```
+nodi plugin create [ID] [--template NAME] [-y]      Create a plugin project
 nodi plugin pack DIRECTORY [-o FILE]                Make a package from a directory
 nodi plugin install FILE                            Install or upgrade a plugin on all devices
 nodi plugin list                                    List the installed plugins

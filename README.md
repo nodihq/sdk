@@ -5,9 +5,9 @@ JavaScript backends, window pages, [panel plugins](docs/panel.md) and [themes](d
 the SDK that Nodi provides.
 They need no Go module.
 
-Nodi itself has not been released yet. The API can change until version 1.0.
+The API can change until version 1.0.
 
-Install Nodi and put `nodi` on your path. For a Go backend, install Go 1.26 or later.
+Install [Nodi](https://github.com/nodihq/releases) and put `nodi` on your path. For a Go backend, install Go 1.26 or later.
 To run a plugin with `nodi plugin dev`, start Nodi on a device in a network.
 
 ## A Go plugin

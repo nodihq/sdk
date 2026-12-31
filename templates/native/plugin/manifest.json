@@ -4,7 +4,7 @@
   "id": "{{account}}.{{plugin}}",
   "name": "{{name}}",
   "author": "{{account}}",
-  "description": "Shows a greeting from a native Go program.",
+  "description": "Returns a greeting from a native Go program.",
   "version": "1.0.0",
   "icon": "icon.svg",
   "windows": {

@@ -4,7 +4,7 @@
   "id": "{{account}}.{{plugin}}",
   "name": "{{name}}",
   "author": "{{account}}",
-  "description": "Shows a greeting from a Go backend compiled to WebAssembly.",
+  "description": "Returns a greeting from a Go backend compiled to WebAssembly.",
   "version": "1.0.0",
   "icon": "icon.svg",
   "windows": {

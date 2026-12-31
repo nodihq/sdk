@@ -90,6 +90,8 @@ or `themes`.
   `""`, it defaults to `other`.
 - `version` is three numbers from 0 to 999999 without leading zeros, joined by dots. Nodi can install older versions and different packages with the same version.
 - `icon` names a file in the package without `#`. In a native plugin keep it outside `native/`.
+  Use SVG, PNG, JPEG, GIF, WebP or ICO, preferably SVG or a square PNG.
+  Nodi shows only the first frame of an animated icon.
 
 ### Windows
 

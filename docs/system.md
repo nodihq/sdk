@@ -158,14 +158,15 @@ Nodi keeps completed files.
 
 ## system.shell
 
-`exec` and `terminal` both have effects and are two-way. Use the device `open` method of your SDK. A window
+`exec` and `terminal` both have effects and are two-way. Use `devices.open` (`nodi.Devices.Open` in Go). A window
 requires a [user action](windows.md#user-actions). Both operations start in the home directory of the user
-running Nodi, with the root of the drive or file system as fallback. Both return `{}` before streaming bytes.
+running Nodi, with the root of the drive or file system as fallback. By default both return `{}` before
+streaming bytes and the program ends with the call.
 
 | Operation | Input and behavior |
 |---|---|
-| `exec` | `{ command }`. `command` is a nonempty array of strings. The first is the program, the remaining strings are its arguments. NUL is refused. Arguments are passed literally. Windows batch files run under Command Prompt. A bare name is searched in the absolute directories of `PATH`. A relative name with a separator is resolved from the starting directory. Windows also uses `PATHEXT` and has special restrictions on batch files. |
-| `terminal` | `{ columns, rows, term? }`. `columns` and `rows` are integer character counts clamped to 1 through 1000, including later resizes. On Linux and macOS Nodi uses `SHELL`, then the account's shell, then `/bin/sh`, as a login shell. Optional `term` sets `TERM`. It must be 1 to 64 ASCII letters, digits or characters from `+ - . _`, without spaces. Otherwise the default is `xterm-256color`. Windows ignores `term`, tries PowerShell 7, Windows PowerShell and then Command Prompt, and requires pseudo-console support (Windows 10 version 1809 or later). |
+| `exec` | `{ command, keepRunning? }`. `command` is a nonempty array of strings. The first is the program, the remaining strings are its arguments. NUL is refused. Arguments are passed literally. Windows batch files run under Command Prompt. A bare name is searched in the absolute directories of `PATH`. A relative name with a separator is resolved from the starting directory. Windows also uses `PATHEXT` and has special restrictions on batch files. |
+| `terminal` | `{ columns, rows, term?, keepRunning? }`. `columns` and `rows` are integer character counts clamped to 1 through 1000, including later resizes. On Linux and macOS Nodi uses `SHELL`, then the account's shell, then `/bin/sh`, as a login shell. Optional `term` sets `TERM`. It must be 1 to 64 ASCII letters, digits or characters from `+ - . _`, without spaces. Otherwise the default is `xterm-256color`. Windows ignores `term`, tries PowerShell 7, Windows PowerShell and then Command Prompt, and requires pseudo-console support (Windows 10 version 1809 or later). |
 
 On Linux and macOS the program inherits the environment of Nodi. If no locale is set, it uses a UTF-8
 character locale. On Windows it gets the current user environment. Programs run as the Nodi user.
@@ -175,6 +176,76 @@ A missing program gives `NOT_FOUND` with `program not found`. Invalid command or
 `.bat` or `.cmd` command rejects arguments containing a double quote, percent sign or line break, and paths
 containing a percent sign or caret. Launch errors use `FAILED` with an operating system error or a more specific
 message such as `its interpreter was not found` or `this version of Windows is too old for a terminal`.
+
+### Keeping a program running
+
+Set `keepRunning: true` on `exec` or `terminal` to keep the program running through a Nodi upgrade
+or while nobody is connected. The initial output is `{ "program": "0123456789abcdef0123456789abcdef" }`.
+The connection is ready to use. Closing it, closing the window or losing the connection leaves the program
+running. To end it, call `stop`.
+
+Declare each operation you use in `permissions.capabilities`. For example, a plugin that uses both commands
+and terminals can include this entry.
+
+```json
+{
+  "name": "system.shell",
+  "version": 1,
+  "operations": ["exec", "terminal", "attach", "list", "stop"]
+}
+```
+
+Only the same plugin on the device that made the original shell call can list, attach to or stop the
+program. Its windows and backend share access. Programs opened by another plugin or from another
+device are absent from `list` and give `NOT_FOUND` on `attach` or `stop`. With `nodi plugin dev`, these
+operations and `keepRunning: true` are available only on this device.
+
+| Operation | Method | Input | Output and behavior |
+|---|---|---|---|
+| `list` | `devices.call` | `{}` | `{ programs }`. The `programs` array includes running programs and those that exited with output or an exit code still to read. Returns `{ "programs": [] }` when empty. No effects. |
+| `attach` | `devices.open` | `{ program, received }` for a command. For a terminal also pass the current `columns` and `rows`. | `{ offset }`, then the same [shell bytes](#shell-bytes) as on the first connection. Replaces any previous connection. |
+| `stop` | `devices.call` | `{ program }` | `{}`. Stops the program and discards unread output and the exit code, even if the program has already exited. |
+
+Each entry in `programs` has these fields.
+
+| Field | Type and meaning |
+|---|---|
+| `program` | String. The program ID, 32 lowercase hexadecimal digits. |
+| `operation` | String. `exec` or `terminal`. |
+| `started` | String. Start time in UTC, in RFC 3339 format. |
+| `running` | Boolean. True until the program exits. |
+| `exitCode` | Unsigned 32-bit integer. Present only after exit, including for code 0. |
+
+Save the program ID with the target device ID in your [plugin data](data.md) as soon as the program starts.
+Use the saved ID to recognize it later. The list omits commands and arguments. Do not log program IDs.
+See [Backends](backends.md#events-and-timers) for recovery on startup and the
+[Go and JavaScript examples](#keeping-a-command-from-a-backend) below.
+
+There is no time limit for reading the remaining output and exit code after a program exits.
+Nodi keeps them until you read them, call `stop` or Nodi removes the program for one of the
+reasons below. Call `stop` if you no longer need the result.
+
+- Nodi stops it if the plugin is disabled, removed or loses permission. A plugin update alone leaves it running.
+- Turning off System access on the target or removing either device from the network stops the program.
+- Stopping or restarting Nodi on the target outside an upgrade ends the program.
+- If the program depends on an admin login, see [Long-running shell programs](permissions.md#long-running-shell-programs)
+  for what happens at expiry or logout.
+
+### Reconnecting to a program
+
+The SDK does not reconnect automatically. For a program opened with `keepRunning: true`, a read can
+fail with `UNAVAILABLE` if the connection drops or `UPGRADING` during a Nodi upgrade. In either case,
+wait for the target to become available and open `attach` on the original device with the saved program ID.
+You can retry `attach` after `UNAVAILABLE`, `TIMEOUT` or `UPGRADING`.
+Stop trying on `NOT_FOUND` or a permission error. Never rerun the command automatically.
+
+Both `received` and `offset` are nonnegative integers. Start `received` at 0. Add the payload bytes
+of each complete standard output or standard error message to the same count. Exclude headers and the
+exit code. Discard any partial message when the connection ends. If you do not know the count, pass 0
+to read all the output Nodi still has.
+
+Nodi keeps only the last 1 MiB per program, so `offset` can be greater than `received`. Set the count
+to the returned `offset` before counting more bytes. See the [window example](windows.md#reconnecting-to-a-command).
 
 ### Shell bytes
 
@@ -192,9 +263,13 @@ output may contain control characters or partial text sequences. Keep the bytes 
 
 There is no ordering guarantee between standard output and standard error. A nonzero exit code is a result from
 the program. On Unix a signal exit is 128 plus the signal number. A refusal to start or a stream failure can leave no
-exit message. Handle premature end or invalid messages as errors. An invalid message sent to the device ends the call. To end command input and keep reading, use `end()` in a window or JavaScript backend, or `Stream.Close()` in Go.
+exit message. Handle premature end or invalid messages as errors. An invalid message sent to the device ends the call.
+
+To end command input and keep reading, use `end()` in a window or JavaScript backend, or `Stream.Close()` in Go.
+This closes standard input even with `keepRunning: true`.
 Ending input alone has no effect on a terminal. To cancel, use `close()` in JavaScript or cancel the context in Go.
-Cancellation ends the program and its session. A background program in the session does not keep the call open.
+Cancellation ends the program and its session unless you set [`keepRunning`](#keeping-a-program-running)
+to true. A background program in the session does not keep the call open.
 
 ### Go example
 
@@ -265,4 +340,156 @@ func runCommand(ctx context.Context, device string, stdout, stderr io.Writer) (u
 }
 
 func main() {}
+```
+
+### Keeping a command from a backend
+
+These examples run `sleep 60` on a Linux or macOS device. Declare `exec`, `list`, `attach` and `stop`
+and request System access. Call `startSleep` with the target device ID, then `finishSleep` while the command
+is running. Pass the current handler's context or bound call each time. Each example saves one command at
+a time in [local data](data.md), disconnects without reading and uses the saved ID to find it again.
+If it has already exited, the example discards the unread result.
+
+#### Go backend
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"time"
+
+	nodi "github.com/nodihq/sdk"
+)
+
+type savedCommand struct {
+	Device  string `json:"device"`
+	Program string `json:"program"`
+}
+
+type listOutput struct {
+	Programs []struct {
+		Program   string    `json:"program"`
+		Operation string    `json:"operation"`
+		Started   time.Time `json:"started"`
+		Running   bool      `json:"running"`
+		ExitCode  *uint32   `json:"exitCode,omitempty"`
+	} `json:"programs"`
+}
+
+type stopInput struct {
+	Program string `json:"program"`
+}
+
+func shell(device, operation string, input any) nodi.DeviceCall {
+	return nodi.DeviceCall{
+		Device: device, Capability: "system.shell", Version: 1,
+		Operation: operation, Input: input,
+	}
+}
+
+func startSleep(ctx context.Context, device string) error {
+	openCtx, disconnect := context.WithCancel(ctx)
+	defer disconnect()
+	out, _, err := nodi.Devices.Open(openCtx, shell(device, "exec", map[string]any{
+		"command": []string{"sleep", "60"}, "keepRunning": true,
+	}))
+	if err != nil {
+		return err
+	}
+	saved := savedCommand{Device: device}
+	if err := json.Unmarshal(out, &saved); err != nil {
+		return err
+	}
+	return nodi.Local.Set(ctx, "sleep", saved)
+}
+
+func finishSleep(ctx context.Context) error {
+	data, err := nodi.Local.Get(ctx, "sleep")
+	if err != nil || data == nil {
+		return err
+	}
+	var saved savedCommand
+	if err := json.Unmarshal(data, &saved); err != nil {
+		return err
+	}
+	out, err := nodi.Devices.Call(ctx, shell(saved.Device, "list", struct{}{}))
+	if err != nil {
+		return err
+	}
+	var list listOutput
+	if err := json.Unmarshal(out, &list); err != nil {
+		return err
+	}
+	for _, p := range list.Programs {
+		if p.Program != saved.Program {
+			continue
+		}
+		if p.Running {
+			input := map[string]any{"program": p.Program, "received": 0}
+			openCtx, disconnect := context.WithCancel(ctx)
+			defer disconnect()
+			if _, _, err := nodi.Devices.Open(openCtx, shell(saved.Device, "attach", input)); err != nil {
+				return err
+			}
+		}
+		_, err = nodi.Devices.Call(ctx, shell(saved.Device, "stop", stopInput{Program: p.Program}))
+		if err != nil {
+			return err
+		}
+		break
+	}
+	return nodi.Local.Remove(ctx, "sleep")
+}
+
+func main() {}
+```
+
+#### JavaScript backend
+
+```js
+import nodi from "nodi";
+
+/**
+ * @typedef {{ program: string, operation: "exec" | "terminal", started: string,
+ *             running: boolean, exitCode?: number }} Program
+ * @typedef {{ programs: Program[] }} ListOutput
+ * @typedef {{ program: string }} StopInput
+ */
+
+const shell = { capability: "system.shell", version: 1 };
+
+async function startSleep(device, call) {
+  const connection = await nodi.devices.open({
+    ...shell, device, operation: "exec",
+    input: { command: ["sleep", "60"], keepRunning: true },
+  }, call);
+  try {
+    await nodi.local.set("sleep", { device, program: connection.output.program }, call);
+  } finally {
+    connection.close();
+  }
+}
+
+async function finishSleep(call) {
+  const saved = await nodi.local.get("sleep", call);
+  if (!saved) return;
+  const { device, program } = saved;
+  /** @type {ListOutput} */
+  const { programs } = await nodi.devices.call({ ...shell, device, operation: "list", input: {} }, call);
+  const entry = programs.find(p => p.program === program);
+  if (entry) {
+    if (entry.running) {
+      const connection = await nodi.devices.open({
+        ...shell, device, operation: "attach", input: { program, received: 0 },
+      }, call);
+      connection.close();
+    }
+    /** @type {StopInput} */
+    const input = { program };
+    await nodi.devices.call({ ...shell, device, operation: "stop", input }, call);
+  }
+  await nodi.local.remove("sleep", call);
+}
 ```

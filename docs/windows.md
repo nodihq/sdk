@@ -165,17 +165,20 @@ a grant. Check their form. Without a user action, read only what the window need
 For a change such as running a command or writing a file, show what will happen and where. Wait for a
 button press or key in that window. This also applies to restored windows and updates from a connection.
 
-Use `nodi.devices.open` for two-way calls, including `exec` and `terminal` of `system.shell`.
+Use `nodi.devices.open` for two-way calls, including `exec`, `terminal` and `attach` of [`system.shell`](system.md#systemshell).
 A window cannot open `read`, `write` or `copy` of `system.files` directly. Use `nodi.devices.copy` for copies
 and `nodi.files.url` for media. Only the backend SDK can read device file bytes directly.
 
-The panel opens a two-way call only if all of this is true when the request
-arrives: the window is the selected one, its frame has the focus, and the browser reports a press or a key of the user in
+For most two-way calls the panel checks three conditions when the request arrives. The window must be
+selected, its frame must have focus and the browser must report a press or a key from the user in
 the last few seconds. Otherwise the call ends with `DENIED`, and no device is asked. A window that arrives from another
 computer, or is there again after the page was loaded, has none of the three. The browser reports the press for the whole
 page and not for one frame, and an app that takes the focus itself can use one that was meant for something else. The
-check is therefore a second barrier against a mistake in an app. The first is the rule above: the app calls `open` only
-for a trusted click on its own button.
+check is therefore a second barrier against a mistake in an app. Wait for a trusted user action in your
+own window before starting a command or terminal.
+
+The panel skips all three checks for `system.shell` `attach` when you
+[reconnect to an existing program](#reconnecting-to-a-command). See [Missing login](permissions.md#missing-login).
 
 The panel applies the same checks to `nodi.files.open`, `nodi.devices.copy`, `mkdir`, `rename` and `remove` of `system.files` through
 `nodi.devices.call`, `nodi.microphone.open` and `nodi.openLink`. Only a plugin with `internet` may call `nodi.openLink`.
@@ -213,13 +216,13 @@ The version is the last known Nodi version or `null`. The upgrade status is `nul
 | `mic.close()` | Stops capture and discards unread samples. Safe to call again. |
 | `nodi.devices.list()` | Devices with `id`, `name`, `self`, `online`, `route`, `version` and `upgrade`. See [Backends](backends.md#calls-and-limits). |
 | `nodi.devices.subscribe(fn)` | Calls `fn(devices)` after a change. |
-| `nodi.devices.call({ device?, capability, version, operation, resource?, input?, timeout?, prompt?, signal? })` | Runs an operation on a device and resolves to its output. Without `device` it runs on this device without needing `devices` permission. `null` or `""` is `BAD_REQUEST`. `timeout` is in milliseconds, 30000 by default. With `prompt: false` the user is never asked for an admin login for this call. It ends with `DENIED` instead. That is for calls that the user did not start. `prompt` is `true` by default. |
-| `nodi.devices.open({ device?, capability, version, operation, input?, timeout?, signal? })` | Opens a two-way call after the user asked for it, see [User actions](windows.md#user-actions). Without `device` it runs on this device without needing `devices` permission. Resolves to a connection once the operation has started. `timeout` counts only until then. |
+| `nodi.devices.call({ device?, capability, version, operation, resource?, input?, timeout?, prompt?, signal? })` | Runs an operation on a device and resolves to its output. Without `device` it runs on this device without needing `devices` permission. `null` or `""` is `BAD_REQUEST`. `timeout` is in milliseconds, 30000 by default. With `prompt: false` the user is never asked for an admin login for this call. It ends with `DENIED` instead. That is for calls that the user did not start. `prompt` defaults to `true` where the panel [can ask for a login](permissions.md#missing-login). |
+| `nodi.devices.open({ device?, capability, version, operation, input?, timeout?, signal? })` | Opens a two-way call. See [User actions](#user-actions). Without `device` it runs on this device without needing `devices` permission. Resolves to a connection once the operation has started. `timeout` counts only until then. |
 | `connection.output` | The JSON output, which comes before the bytes. |
 | `connection.read()` | The next bytes as a `Uint8Array`, or `null` when the operation succeeded and there are no more. Rejects if it failed, after everything that came before. One `read` at a time. |
 | `connection.write(bytes)` | Resolves when all of them are on their way. It waits while the device takes none. Rejects once the call is over. `read` then says why. |
 | `connection.end()` | There is no more input. |
-| `connection.close()` | Cancels the call if it still runs. Safe to call again. |
+| `connection.close()` | Cancels the call if it still runs. Safe to call again. See [Keeping a program running](system.md#keeping-a-program-running). |
 
 **Two-way calls.** Call `read` again after processing the previous bytes. The device waits. A window has at most 256 KiB waiting, or 2 MiB for an operation that moves large data. When the user removes the window, the app fails, or the page is left, all its connections are
 closed. If another device removes the window, it stays until its calls have ended. Disabling or removing
@@ -230,9 +233,10 @@ which is everything. It has at most 512 bytes as UTF-8, no empty, `.` or `..` se
 no control characters. `input` has at most 1 MiB as JSON. `timeout` is a whole number of milliseconds, at
 least 1, at most 24 hours, and 30000 by default.
 
-The panel may ask for an admin login before starting the clock. See [Missing login](permissions.md#missing-login). `CANCELED` then means that the user declined. An app offers a way to try again. It repeats a
-call by itself only if the operation changes nothing, with `prompt: false`, and only while the window is
-visible.
+The panel may ask for an admin login before starting the clock. See [Missing login](permissions.md#missing-login).
+`CANCELED` then means that the user declined. An app offers a way to try again. It repeats a call by itself
+only if the operation changes nothing, with `prompt: false`, and only while the window is visible.
+For an interrupted shell connection, see [Reconnecting to a program](system.md#reconnecting-to-a-program).
 
 The panel asks for a local login in the admin dialog. It shows what requested the login and on which
 device. The user chooses `Continue` and enters the admin password in the input window.
@@ -241,6 +245,76 @@ is shown for it. A plugin window stays mounted while the dialog or its small pas
 sent again once when the login succeeds. The password is typed only in the top-level input window opened by the panel, so plugin
 focus calls cannot reach that field. While the admin dialog is open, `nodi.openLink` is refused without opening a tab or a new
 window, and the panel refuses other paths that could move the keyboard to a plugin page.
+
+### Reconnecting to a command
+
+Pass `follow` the original device ID and the connection from an `exec` opened with
+[`keepRunning: true`](system.md#keeping-a-program-running). Call it before the first read.
+Supply a `write(kind, bytes)` function for [shell output](system.md#shell-bytes) and a
+`waitForTarget(device)` function that waits before each attempt. The result is the exit code.
+
+```js
+import { connect, ErrorCode, NodiError } from "/sdk/nodi.js";
+
+const nodi = await connect();
+
+async function follow(device, connection, write, waitForTarget) {
+  const { program } = connection.output;
+  let received = 0;
+  for (;;) {
+    let pending = new Uint8Array();
+    try {
+      for (;;) {
+        let chunk;
+        try {
+          chunk = await connection.read();
+        } catch (error) {
+          if (error instanceof NodiError &&
+              (error.code === ErrorCode.UNAVAILABLE || error.code === ErrorCode.UPGRADING)) break;
+          throw error;
+        }
+        if (chunk === null) throw new Error("Missing exit code");
+        const bytes = new Uint8Array(pending.length + chunk.length);
+        bytes.set(pending);
+        bytes.set(chunk, pending.length);
+        const view = new DataView(bytes.buffer);
+        let at = 0;
+        while (at + 5 <= bytes.length) {
+          const kind = bytes[at];
+          const size = view.getUint32(at + 1);
+          if (size === 0 || size > 16384) throw new Error("Invalid message size");
+          const end = at + 5 + size;
+          if (end > bytes.length) break;
+          if (kind === 5 && size === 4) return view.getUint32(at + 5);
+          if (kind !== 3 && kind !== 4) throw new Error("Invalid output message");
+          await write(kind, bytes.subarray(at + 5, end));
+          received += size;
+          at = end;
+        }
+        pending = bytes.slice(at);
+      }
+    } finally {
+      connection.close();
+    }
+
+    for (;;) {
+      await waitForTarget(device);
+      try {
+        connection = await nodi.devices.open({
+          device, capability: "system.shell", version: 1, operation: "attach",
+          input: { program, received },
+        });
+        received = connection.output.offset;
+        break;
+      } catch (error) {
+        if (!(error instanceof NodiError)) throw error;
+        if (error.code !== ErrorCode.UNAVAILABLE && error.code !== ErrorCode.TIMEOUT &&
+            error.code !== ErrorCode.UPGRADING) throw error;
+      }
+    }
+  }
+}
+```
 
 ## Microphone
 

@@ -53,6 +53,17 @@ The target checks the operation and the permissions again. See [System capabilit
   unless the native plugin has `always`. A local call can use the native backend without a login if no earlier
   device in the chain lacked one. A native plugin with `always` needs no login for its own operations.
 
+## Long-running shell programs
+
+For a [shell program](system.md#keeping-a-program-running) that must run without an admin login, request
+`system-access-always` with `"systemAccess": "always"` in the manifest. Every plugin in the call chain
+needs `always` for this. Otherwise the program depends on the admin login on the device that made the
+shell call. When that login expires or the admin logs out, Nodi stops the program.
+
+Only online devices receive the logout notification. If the target is offline at logout, the program
+can run until the login expires. With **Until logout** there is no expiry, so the program can keep
+running until one of the [other reasons to stop](system.md#keeping-a-program-running) applies.
+
 ## Passing on a call
 
 A call that starts here, from a window, the command line, a timer or an event, can use this device's login.
@@ -72,7 +83,8 @@ The same rule applies on each device along the chain.
 - When a window or panel plugin call needs a local admin login, only the Control Panel receives
   `PASSPHRASE_REQUIRED`. The operation has yet to start. The panel prompts for login and retries
   the call once after login. The plugin gets `DENIED` if it set `prompt: false` or the retry still
-  needs a login. Canceling the dialog gives `CANCELED`.
+  needs a login. Canceling the dialog gives `CANCELED`. The panel never prompts for `attach`, `list`
+  or `stop` of `system.shell`. These operations use the calling device's current access.
 - For a backend request blocked only by a missing login, Nodi returns `LOGIN_REQUIRED` and names the device. `Admin login required on laptop. Log in there and try again.`
   A backend may have already changed something, so **neither Nodi nor the panel sends the operation again**. The user logs in
   and decides whether to retry.

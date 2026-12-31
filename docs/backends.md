@@ -91,6 +91,11 @@ online. `start` comes after Nodi has started, and after the plugin was installed
 something in `nodi.data` was changed elsewhere, and `devices`, which needs the permission `devices`, when a device came, went or
 was renamed. Several that wait become one.
 
+The backend stops with Nodi on this device. To resume a [shell program](system.md#keeping-a-program-running)
+after an upgrade, include `start` in `backend.events`. In the handler, call `system.shell` `list` on the saved
+target and `attach` to the matching program. If the target is still offline, keep the saved ID and try later.
+Returning from the handler cancels requests made for that event.
+
 **Timers** belong to the device where they were set, and are kept until they are removed. `every` is at least 1 minute, `at`
 is once. A plugin has at most 100. One that was due while Nodi did not run, or while the computer slept, comes once afterwards.
 To run something on one device and not on all, a plugin sets the timer on that one device only.
@@ -154,6 +159,7 @@ text for users.
 | `BUSY` | `ErrorCode.BUSY` | `nodi.CodeBusy` | A concurrency limit was reached. |
 | `TOO_LARGE` | `ErrorCode.TOO_LARGE` | `nodi.CodeTooLarge` | The request or result exceeds a size limit. |
 | `UNAVAILABLE` | `ErrorCode.UNAVAILABLE` | `nodi.CodeUnavailable` | The device, service or connection is unavailable. |
+| `UPGRADING` | `ErrorCode.UPGRADING` | `nodi.CodeUpgrading` | A Nodi upgrade interrupted the connection. See [Reconnecting to a program](system.md#reconnecting-to-a-program). |
 | `SYSTEM_ACCESS_OFF` | `ErrorCode.SYSTEM_ACCESS_OFF` | `nodi.CodeSystemAccessOff` | System access is off on the target device. |
 | `LOGIN_REQUIRED` | `ErrorCode.LOGIN_REQUIRED` | `nodi.CodeLoginRequired` | A backend request needs an admin login. |
 | `FAILED` | `ErrorCode.FAILED` | `nodi.CodeFailed` | The operation ran and reported a failure. |

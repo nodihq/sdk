@@ -51,6 +51,7 @@ const (
 	CodeBusy            string = "BUSY"
 	CodeTooLarge        string = "TOO_LARGE"
 	CodeUnavailable     string = "UNAVAILABLE"
+	CodeUpgrading       string = "UPGRADING"
 	CodeSystemAccessOff string = "SYSTEM_ACCESS_OFF"
 	CodeLoginRequired   string = "LOGIN_REQUIRED"
 	CodeFailed          string = "FAILED"

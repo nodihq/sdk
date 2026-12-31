@@ -1,0 +1,63 @@
+name: Publish plugin
+
+on:
+  push:
+    tags: ['*-v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Find the plugin for this tag
+        id: plugin
+        shell: bash
+        run: |
+          shopt -s dotglob
+          matches=()
+          for manifest in ./manifest.json ./*/manifest.json; do
+            [[ -f "$manifest" ]] || continue
+            if jq -e --arg tag "$GITHUB_REF_NAME" '.id + "-v" + .version == $tag' "$manifest" >/dev/null; then
+              matches+=("${manifest%/*}")
+            fi
+          done
+          if (( ${#matches[@]} != 1 )); then
+            echo "Expected one manifest.json matching $GITHUB_REF_NAME, found ${#matches[@]}." >&2
+            exit 1
+          fi
+          jq -nr --arg dir "${matches[0]}" '"directory=\($dir | @json)"' >> "$GITHUB_OUTPUT"
+
+      # For a native backend, adapt this step to build each program in backend.main.
+      # - name: Build the native backend
+      #   working-directory: ${{ fromJSON(steps.plugin.outputs.directory) }}
+      #   run: GOOS=linux GOARCH=amd64 go build -o native/linux-amd64/photos .
+
+      - name: Download and verify Nodi
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL https://github.com/nodihq/nodi-releases/releases/download/v0.1.2/nodi-0.1.2-linux-amd64.zip -o nodi.zip
+          echo '28c070d122c521805ba2568affe7131a71ef1da366721866e644cff9af0275bc  nodi.zip' | sha256sum -c -
+          unzip -q nodi.zip nodi
+
+      - name: Pack the plugin
+        id: pack
+        working-directory: ${{ fromJSON(steps.plugin.outputs.directory) }}
+        run: |
+          file=$(jq -er --arg tag "$GITHUB_REF_NAME" '
+            select(.id + "-v" + .version == $tag) | .id + "-" + .version + ".zip"
+          ' manifest.json)
+          "$RUNNER_TEMP/nodi" plugin pack . -o "$RUNNER_TEMP/$file"
+          echo "file=$RUNNER_TEMP/$file" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.pack.outputs.file }}
+        run: gh release create "$GITHUB_REF_NAME" "$FILE" --verify-tag --title "$GITHUB_REF_NAME" --notes ""

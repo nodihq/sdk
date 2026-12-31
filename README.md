@@ -7,6 +7,8 @@ nodi plugin create
 ```
 
 Enter your GitHub account and a plugin name, then choose a [template](docs/commands.md#create-a-project).
+For a JavaScript, Go or native backend, press Enter to include a window or type `n` to omit it.
+You can also pass `--no-window`. The generated README shows how to call the backend from a terminal.
 Nodi downloads the files from this repository and prints the commands to run in your terminal.
 To run the plugin with `nodi plugin dev`, start Nodi on a device in a network.
 The Go and native templates also need Go 1.26 or later.

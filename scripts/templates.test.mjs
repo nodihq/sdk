@@ -15,13 +15,21 @@ test('the catalog lists each template once', () => {
   const folders = readdirSync(root, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && entry.name !== 'shared').map(entry => entry.name);
   assert.deepEqual(templates.map(t => t.name).sort(), folders.sort());
+  assert.deepEqual(templates.filter(t => t.optionalWindow?.length).map(t => t.name).sort(),
+    ['go', 'javascript', 'native']);
 });
 
 for (const template of templates) {
-  test(`build and pack ${template.name}`, t => {
+  checkTemplate(template, false);
+  if (template.optionalWindow?.length) checkTemplate(template, true);
+}
+
+function checkTemplate(template, omitWindow) {
+  test(`build and pack ${template.name}${omitWindow ? ' without a window' : ''}`, t => {
     const cwd = mkdtempSync(join(tmpdir(), 'nodi-template-'));
     t.after(() => rmSync(cwd, { recursive: true, force: true }));
-    const sources = [...template.shared.map(group => join(root, 'shared', group)), join(root, template.name)];
+    const groups = omitWindow ? template.shared : template.shared.concat(template.optionalWindow ?? []);
+    const sources = [...groups.map(group => join(root, 'shared', group)), join(root, template.name)];
     for (const source of sources) {
       for (const entry of readdirSync(source, { recursive: true, withFileTypes: true })) {
         if (entry.isDirectory()) continue;
@@ -34,10 +42,22 @@ for (const template of templates) {
         writeFileSync(file, text, { flag: 'wx' });
       }
     }
-    const manifest = JSON.parse(readFileSync(join(cwd, plugin, 'manifest.json')));
+    const file = join(cwd, plugin, 'manifest.json');
+    const manifest = JSON.parse(readFileSync(file));
     assert.equal(manifest.id, 'acme.' + plugin);
     assert.equal(manifest.name, 'Sea Glass');
     const commands = template.commands.map(render);
+    if (template.optionalWindow) assert.ok(manifest.windows.main);
+    if (omitWindow) {
+      manifest.windows = {};
+      writeFileSync(file, JSON.stringify(manifest));
+      const files = readdirSync(join(cwd, plugin));
+      for (const page of ['index.html', 'style.css', 'main.js']) assert.ok(!files.includes(page));
+      const readme = readFileSync(join(cwd, plugin, 'README.md'), 'utf8');
+      assert.doesNotMatch([readme, manifest.description, ...commands].join('\n'), /window|button|click/i);
+      assert.ok(readme.includes(`nodi call . plugin.${manifest.id}@1 greet`));
+      assert.ok(manifest.backend.operations.greet);
+    }
     assert.equal(commands[0], 'cd ' + plugin);
     assert.equal(commands.at(-1), 'nodi plugin dev ' + plugin);
     if (commands.includes('go run build.go')) {

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/theme.json",
+  "values": {
+    "accent": "#80e4c5",
+    "on-accent": "#052b2a",
+    "desktop-background": "#0a373b",
+    "surface": "#102728",
+    "surface-subtle": "#193637"
+  }
+}

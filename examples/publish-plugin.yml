@@ -34,6 +34,10 @@ jobs:
           fi
           jq -nr --arg dir "${matches[0]}" '"directory=\($dir | @json)"' >> "$GITHUB_OUTPUT"
 
+      - name: Build the backend
+        if: hashFiles('build.go') != ''
+        run: go run build.go
+
       # For a native backend, adapt this step to build each program in backend.main.
       # - name: Build the native backend
       #   working-directory: ${{ fromJSON(steps.plugin.outputs.directory) }}

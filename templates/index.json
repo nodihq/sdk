@@ -1,0 +1,38 @@
+[
+  {
+    "name": "window",
+    "description": "A window only",
+    "shared": ["base", "window"],
+    "commands": ["cd {{plugin}}", "nodi plugin dev {{plugin}}"]
+  },
+  {
+    "name": "javascript",
+    "description": "A window and a JavaScript backend",
+    "shared": ["base", "window", "backend"],
+    "commands": ["cd {{plugin}}", "nodi plugin dev {{plugin}}"]
+  },
+  {
+    "name": "go",
+    "description": "A window and a Go backend",
+    "shared": ["base", "window", "backend", "go"],
+    "commands": ["cd {{plugin}}", "go run build.go", "nodi plugin dev {{plugin}}"]
+  },
+  {
+    "name": "native",
+    "description": "A window and a native Go program",
+    "shared": ["base", "window", "backend", "go"],
+    "commands": ["cd {{plugin}}", "go run build.go", "nodi plugin dev {{plugin}}"]
+  },
+  {
+    "name": "theme",
+    "description": "A light and a dark theme",
+    "shared": ["base"],
+    "commands": ["cd {{plugin}}", "nodi plugin dev {{plugin}}"]
+  },
+  {
+    "name": "panel",
+    "description": "Changes to the Control Panel",
+    "shared": ["base"],
+    "commands": ["cd {{plugin}}", "nodi plugin dev {{plugin}}"]
+  }
+]

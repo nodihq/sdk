@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "{{account}}.{{plugin}}",
+  "name": "{{name}}",
+  "author": "{{account}}",
+  "description": "Adds a button to open Clock from the desktop.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "systemAccess": "none",
+    "capabilities": [],
+    "panel": true
+  },
+  "backend": null,
+  "panel": {
+    "script": "panel.js"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "{{account}}.{{plugin}}",
+  "name": "{{name}}",
+  "author": "{{account}}",
+  "description": "Shows a greeting from a native Go program.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "index.html",
+      "size": { "width": 360, "height": 240 },
+      "minSize": { "width": 260, "height": 210 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": []
+  },
+  "backend": {
+    "type": "native",
+    "needs": "",
+    "main": {
+      "linux/amd64": ["native/linux-amd64/main"],
+      "linux/arm64": ["native/linux-arm64/main"],
+      "darwin/amd64": ["native/darwin-amd64/main"],
+      "darwin/arm64": ["native/darwin-arm64/main"],
+      "windows/amd64": ["native/windows-amd64/main.exe"]
+    },
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "greet": {
+        "description": "Returns a greeting.",
+        "input": { "type": "object" },
+        "output": {
+          "type": "object",
+          "required": [
+            "message"
+          ],
+          "properties": {
+            "message": { "type": "string" }
+          }
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

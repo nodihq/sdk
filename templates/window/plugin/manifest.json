@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "{{account}}.{{plugin}}",
+  "name": "{{name}}",
+  "author": "{{account}}",
+  "description": "Counts button clicks in a window.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "index.html",
+      "size": { "width": 360, "height": 240 },
+      "minSize": { "width": 260, "height": 210 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "systemAccess": "none",
+    "capabilities": []
+  },
+  "backend": null
+}

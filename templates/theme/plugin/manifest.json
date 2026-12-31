@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "{{account}}.{{plugin}}",
+  "name": "{{name}}",
+  "author": "{{account}}",
+  "description": "A pair of sea green themes for the Control Panel.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {},
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "systemAccess": "none",
+    "capabilities": []
+  },
+  "backend": null,
+  "themes": {
+    "light": [
+      {
+        "id": "light",
+        "name": "{{name}} Light",
+        "file": "light.json"
+      }
+    ],
+    "dark": [
+      {
+        "id": "dark",
+        "name": "{{name}} Dark",
+        "file": "dark.json"
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@
       ]
     },
     "author": {
-      "anyOf": [{ "const": "" }, { "$ref": "#/definitions/displayName" }],
+      "anyOf": [{ "type": "string", "pattern": "^ *$" }, { "$ref": "#/definitions/displayName" }],
       "not": { "pattern": "^[Nn][Oo][Dd][Ii]$" }
     },
     "category": { "enum": ["productivity", "utilities", "system", "developer-tools", "media", "other", ""] },
@@ -101,7 +101,7 @@
     },
     "displayName": {
       "allOf": [{ "$ref": "#/definitions/line" }],
-      "minLength": 1, "maxLength": 40, "pattern": "^(?! |.* $|.*  )"
+      "pattern": "^ *[^ ](.{0,38}[^ ])? *$"
     },
     "pluginId": {
       "description": "Use lowercase letters, digits and hyphens in parts separated by dots. Only the first part can start with a digit. Built-in IDs and the nodi namespace are reserved.",
@@ -144,7 +144,7 @@
       "allOf": [
         {
           "if": { "properties": { "multiple": { "const": false } } },
-          "then": { "properties": { "opens": false, "tabs": { "const": false } } }
+          "then": { "properties": { "opens": { "maxItems": 0 }, "tabs": { "const": false } } }
         },
         {
           "if": { "required": ["dropped"], "properties": { "dropped": { "const": true } } },

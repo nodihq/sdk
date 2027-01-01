@@ -100,7 +100,7 @@ Returning from the handler cancels requests made for that event.
 is once. A plugin has at most 100. One that was due while Nodi did not run, or while the computer slept, comes once afterwards.
 To run something on one device and not on all, a plugin sets the timer on that one device only.
 
-Use a UTC RFC 3339 time for `at`. Setting a timer with the same name replaces it. Timer names follow the
+Use an RFC 3339 time for `at`, in UTC or with an offset. Setting a timer with the same name replaces it. Timer names follow the
 [data key rules](data.md#keys-and-limits). A plugin gets `stop` before an orderly shutdown.
 
 ## Notifications

@@ -81,11 +81,11 @@ or `themes`.
   The first part can start with a letter or digit and can be all digits. Each later part must start with a letter.
   Nodi refuses `nodi`, IDs that begin with `nodi.`, and the IDs of its built-in apps.
 - `name` has 1 to 40 characters and `description` 1 to 200. Both are one line without characters that cannot be
-  printed or that change the direction of text. Neither starts nor ends with a space, and a name has no two spaces in
-  a row. A name that matches a built-in app, `Nodi`, `Devices`, `Settings`, `Plugins` or `Notifications` after Unicode NFKC and
+  printed or that change the direction of text. Nodi removes the spaces around a name. A description
+  neither starts nor ends with a space. A name that matches a built-in app, `Nodi`, `Devices`, `Settings`, `Plugins` or `Notifications` after Unicode NFKC and
   case folding is refused.
-- If `author` is omitted or set to `""`, Nodi shows `Unknown`. A nonempty author follows the same length, character
-  and spacing rules as `name`. A plugin cannot use `Nodi` after the same normalization. The author is self-reported.
+- If `author` is omitted or set to `""`, Nodi shows `Unknown`. A nonempty author follows the same rules for length,
+  characters and spaces as `name`. A plugin cannot use `Nodi` after the same normalization. The author is self-reported.
 - `category` is one of `productivity`, `utilities`, `system`, `developer-tools`, `media` or `other`. If omitted or set to
   `""`, it defaults to `other`.
 - `version` is three numbers from 0 to 999999 without leading zeros, joined by dots. Nodi can install older versions and different packages with the same version.
@@ -104,7 +104,7 @@ or `themes`.
 - Set `multiple` to allow more windows of that type with their own `params`.
 - Optional `close` is `"remove"` (the default), `"minimize"` or `"ask"`.
 - Optional `tabs: true` allows grouping windows of the same plugin and type. It requires `multiple: true` and defaults to `false`.
-- Optional `opens` lists the file types a window can receive. It requires `multiple: true` even for an empty list. Each of
+- Optional `opens` lists the file types a window can receive. A non-empty list requires `multiple: true`. Each of
   at most 100 entries is `*` (any file) or a lowercase extension without a dot matching `^[a-z0-9_-]{1,32}$`.
   Both can appear together. Each entry, including `*`, may occur only once in the app. The default is an empty list.
   See [Opening files](files.md#opening-files) for the startup arguments.
@@ -201,7 +201,7 @@ For a [published plugin](publishing.md), commit `README.md` and any screenshots 
 
 - Use `![A saved link](images/links.png)` or `<p align="center"><img src="images/links.png" width="400" alt="A saved link"></p>`.
   Local paths start at the package root, with or without a leading slash. Query strings and fragments are ignored.
-  Use PNG, JPEG (`.jpg` or `.jpeg`), GIF, WebP, SVG or ICO. Files under `native/` are never served. Paths cannot leave
+  Use PNG, JPEG (`.jpg` or `.jpeg`), GIF, WebP, AVIF, SVG or ICO. Files under `native/` are never served. Paths cannot leave
   the package. HTTPS images load without a referrer. Other remote images, data URLs and broken images are hidden.
 - HTTP and HTTPS links open in a new tab without a referrer or an opener. Other links, including headings and
   relative paths, keep just their text.

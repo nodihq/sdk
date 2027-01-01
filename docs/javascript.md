@@ -91,7 +91,7 @@ storage. A failed request rejects with a code and message.
 | `nodi.data.list(call)`, `nodi.local.list(call)` | Keys. |
 | `nodi.data.device(call)` | This plugin's name for this device. |
 | `await nodi.notices.show({ kind, text, window?, params?, key?, id? }, call)` | Post a [notification](backends.md#notifications). Resolves to `undefined`. |
-| `nodi.timers.set(name, { at }, call)`, `nodi.timers.set(name, { every }, call)` | Set a timer. Use a UTC time or a `Date` for `at` and milliseconds for `every`. |
+| `nodi.timers.set(name, { at }, call)`, `nodi.timers.set(name, { every }, call)` | Set a timer. Use an RFC 3339 time or a `Date` for `at` and milliseconds for `every`. |
 | `nodi.timers.remove(name, call)`, `nodi.timers.list(call)` | Remove a timer or list timers with `name` and `at` or `everyMs`. |
 | `nodi.fetch(url, options?, call)` | Response with `url`, `status`, `headers`, `read()` and `close()`. Needs `internet` or `localNetwork`. |
 | `nodi.websocket(url, options?, call)` | A [WebSocket](#websockets) for sending and receiving messages. Needs `internet` or `localNetwork`. |

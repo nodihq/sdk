@@ -234,8 +234,8 @@ cannot load external URLs or inject CSS rules:
 - These characters are forbidden in every string value: `\`, `;`, `{`, `}`, `@`, `!`, `<` and `/*`.
 - Quotes (`"` and `'`) and non-ASCII characters are allowed only in `font` tokens.
 - Quotes and parentheses must be balanced. Every CSS function must be in the allowlist:
-  `rgb`, `rgba`, `hsl`, `hsla`, `oklch`, `oklab`, `color-mix`, `light-dark`, `var`, `cubic-bezier`,
-  `linear` and `steps`.
+  `rgb`, `rgba`, `hsl`, `hsla`, `oklch`, `oklab`, `lab`, `lch`, `hwb`, `color`, `color-mix`, `light-dark`,
+  `var`, `cubic-bezier`, `linear` and `steps`.
 - Functions such as `url()`, `image-set()`, `src()`, `element()`, `attr()` and `env()` are always
   rejected. Bundle images and fonts using the dedicated theme file fields below.
 - At run time, Nodi expands all `var()` references before applying them. Any value whose expanded
@@ -350,7 +350,7 @@ selected dark theme are loaded.
 
 An optional object `{ "image", "fit"? }` that sets the theme's desktop background:
 
-- `image`: `.svg`, `.png`, `.webp`, `.jpg` or `.jpeg` file in the package.
+- `image`: `.svg`, `.png`, `.webp`, `.avif`, `.jpg` or `.jpeg` file in the package.
 - `fit`: optional `"fill"` (default, covers the desktop), `"fit"` (shows the whole image with
   `desktop-background` behind uncovered edges), `"stretch"`, `"center"` or `"tile"`.
 

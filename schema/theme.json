@@ -2567,7 +2567,7 @@
             "$ref": "#/definitions/path"
           },
           {
-            "pattern": "\\.(svg)$"
+            "pattern": "\\.([sS][vV][gG])$"
           }
         ]
       }
@@ -2584,7 +2584,7 @@
             "$ref": "#/definitions/path"
           },
           {
-            "pattern": "\\.(svg|png|webp)$"
+            "pattern": "\\.([sS][vV][gG]|[pP][nN][gG]|[wW][eE][bB][pP])$"
           }
         ]
       }
@@ -2650,7 +2650,7 @@
                 "$ref": "#/definitions/path"
               },
               {
-                "pattern": "\\.(woff2)$"
+                "pattern": "\\.([wW][oO][fF][fF]2)$"
               }
             ]
           },
@@ -2681,7 +2681,7 @@
               "$ref": "#/definitions/path"
             },
             {
-              "pattern": "\\.(svg|png|webp|jpg|jpeg)$"
+              "pattern": "\\.([sS][vV][gG]|[pP][nN][gG]|[wW][eE][bB][pP]|[aA][vV][iI][fF]|[jJ][pP][gG]|[jJ][pP][eE][gG])$"
             }
           ]
         },
@@ -2737,7 +2737,7 @@
               "$ref": "#/definitions/path"
             },
             {
-              "pattern": "\\.(svg|png)$"
+              "pattern": "\\.([sS][vV][gG]|[pP][nN][gG])$"
             }
           ]
         },

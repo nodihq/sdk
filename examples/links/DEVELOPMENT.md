@@ -32,7 +32,7 @@ if no such address is stored. The address is normalized the same way as in `add`
 
 An invalid address or one with another scheme fails with `Only http and https links can be saved.`
 An address over 2048 bytes fails with `The link is too long.` If `nodi.data` has no room, the call
-fails with `There is no room for more links. Remove some first.`
+fails with the code `TOO_LARGE`.
 
 ## Data in `nodi.data`
 
@@ -54,9 +54,8 @@ Each value is an object:
   it ignores malformed records, shows `url` and `title` as text only, and checks that `url` has scheme
   `http` or `https` again before opening it. It refreshes on `nodi.data.subscribe`.
 
-`nodi.data` allows 1000 keys, 256 KiB per value and 1 MiB in total. The layout also remembers removed
-keys for 90 days, up to 2000 records. Keys are derived from the address, so re-adding a removed
-address reuses its record; distinct removed addresses still count toward the limit.
+See [Keys and limits](../../docs/data.md#keys-and-limits). Keys are derived from the address, so
+re-adding a removed address reuses its record. Distinct removed addresses still count toward the limit.
 
 ## Pack and test
 

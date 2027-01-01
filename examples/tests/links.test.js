@@ -6,6 +6,7 @@ import { ErrorCode } from "./sdk.js";
 const {
   MAX_READ_BYTES,
   MAX_TITLE_BYTES,
+  TITLE_TIMEOUT_MS,
   addLink,
   extractTitle,
   linkKey,
@@ -71,6 +72,20 @@ function page({ status = 200, headers = [["Content-Type", "text/html; charset=ut
 }
 
 const call = { caller: { device: "a", plugin: "" }, resource: "/", signal: {} };
+/** Lets a title request start, then checks that it ends at the timeout and not before. */
+async function addAfterTimeout(t, url, nodi, calls) {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let ended = false;
+  const adding = addLink({ url }, call, nodi, { now: fixedNow }).finally(() => { ended = true; });
+  while (calls.fetch === 0) await new Promise(setImmediate);
+  await new Promise(setImmediate);
+  t.mock.timers.tick(TITLE_TIMEOUT_MS - 1);
+  await new Promise(setImmediate);
+  assert.equal(ended, false, "ended before the timeout");
+  t.mock.timers.tick(1);
+  return adding;
+}
+
 const fixedNow = () => new Date("2026-12-26T10:00:00.000Z");
 
 describe("normalizeURL", () => {
@@ -123,6 +138,7 @@ describe("extractTitle", () => {
     const withTail = Uint8Array.from([...bytes("<title>ok</title>"), 0xc3]);
     assert.equal(extractTitle(withTail, [], true), "ok");
     assert.equal(extractTitle(withTail, [], false), "");
+    assert.equal(extractTitle(Uint8Array.from([...bytes("<title>ok</title>"), 0xff]), [], true), "");
     const long = extractTitle(bytes(`<title>${"é".repeat(150)}</title>`), [], false);
     assert.equal(bytes(long).length, MAX_TITLE_BYTES);
     assert.equal(long, "é".repeat(100));
@@ -160,26 +176,30 @@ describe("addLink", () => {
     assert.deepEqual(again, { url: "https://example.com/a", title: "First", saved: "2026-12-26T10:02:00.000Z" });
   });
 
-  it("succeeds without a title when the fetch fails, times out, is not HTML or is not 2xx", async () => {
+  it("succeeds without a title when the fetch fails, is not HTML or is not 2xx", async () => {
     const cases = [
       () => {
         throw new Error("offline");
       },
-      () => new Promise(() => {}),
       async () => page({ headers: [["Content-Type", "application/json"]], chunks: [bytes('{"title":"no"}')] }),
       async () => page({ status: 404, chunks: [bytes("<title>Not found</title>")] }),
     ];
     for (let i = 0; i < cases.length; i++) {
       const { nodi, store } = fakeNodi({ fetchImpl: cases[i] });
-      const started = Date.now();
-      const out = await addLink({ url: `https://example.com/${i}` }, call, nodi, { now: fixedNow, fetchTimeoutMS: 20 });
+      const out = await addLink({ url: `https://example.com/${i}` }, call, nodi, { now: fixedNow });
       assert.equal(out.title, "");
       assert.equal(store.size, 1);
-      assert.ok(Date.now() - started < 2000, "timeout took too long");
     }
   });
 
-  it("times out during a body read, succeeds without a title and closes the response", { timeout: 1000 }, async () => {
+  it("times out while waiting for the response and succeeds without a title", { timeout: 5000 }, async (t) => {
+    const { nodi, store, calls } = fakeNodi({ fetchImpl: () => new Promise(() => {}) });
+    const out = await addAfterTimeout(t, "https://example.com/silent", nodi, calls);
+    assert.equal(out.title, "");
+    assert.equal(store.size, 1);
+  });
+
+  it("times out during a body read, succeeds without a title and closes the response", { timeout: 5000 }, async (t) => {
     let closed = 0;
     const body = {
       status: 200,
@@ -187,13 +207,11 @@ describe("addLink", () => {
       read: () => new Promise(() => {}),
       close: () => closed++,
     };
-    const { nodi, store } = fakeNodi({ fetchImpl: async () => body });
-    const started = Date.now();
-    const out = await addLink({ url: "https://example.com/stalled" }, call, nodi, { now: fixedNow, fetchTimeoutMS: 20 });
+    const { nodi, store, calls } = fakeNodi({ fetchImpl: async () => body });
+    const out = await addAfterTimeout(t, "https://example.com/stalled", nodi, calls);
     assert.equal(out.title, "");
     assert.equal(store.size, 1);
     assert.equal(closed, 1);
-    assert.ok(Date.now() - started < 500, "timeout took too long");
   });
 
   it("reads at most 256 KiB and closes the response early", async () => {
@@ -215,12 +233,12 @@ describe("addLink", () => {
     assert.equal(closed, 1);
   });
 
-  it("reports a full data store clearly and runs no fetch", async () => {
+  it("passes on the code for a full data store and runs no fetch", async () => {
     const { nodi, store, calls } = fakeNodi({
       setError: Object.assign(new Error("too large"), { code: ErrorCode.TOO_LARGE }),
       fetchImpl: async () => page({ chunks: [bytes("<title>Hi</title>")] }),
     });
-    await assert.rejects(addLink({ url: "https://example.com/" }, call, nodi), /There is no room for more links\. Remove some first\./);
+    await assert.rejects(addLink({ url: "https://example.com/" }, call, nodi), { code: ErrorCode.TOO_LARGE });
     assert.equal(store.size, 0);
     assert.equal(calls.fetch, 0);
   });

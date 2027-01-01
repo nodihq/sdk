@@ -64,19 +64,6 @@ export function parseRecord(value) {
   return { url: value.url, title: cleanTitle(value.title), saved: value.saved };
 }
 
-function mapDataError(err) {
-  if (err && err.code === ErrorCode.TOO_LARGE) return new Error("There is no room for more links. Remove some first.");
-  return err;
-}
-
-async function setRecord(data, key, record, call) {
-  try {
-    await data.set(key, record, call);
-  } catch (err) {
-    throw mapDataError(err);
-  }
-}
-
 function headerValue(headers, name) {
   for (let i = 0; i < headers.length; i++) {
     if (headers[i][0].toLowerCase() === name) return headers[i][1];
@@ -116,18 +103,12 @@ function charsetFromMeta(bytes) {
 }
 
 export function decodeUTF8(bytes, truncated) {
-  let start = 0;
-  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) start = 3;
-  const body = bytes.subarray(start);
-  const drops = truncated ? 3 : 0;
-  for (let drop = 0; drop <= drops; drop++) {
-    const end = body.length - drop;
-    if (end < 0) break;
-    try {
-      return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(body.subarray(0, end));
-    } catch (err) {}
+  try {
+    // Streaming leaves out a character that the cut divided.
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: truncated });
+  } catch (err) {
+    return null;
   }
-  return null;
 }
 
 function decodeEntities(text) {
@@ -170,11 +151,10 @@ export function extractTitle(bytes, headers, truncated) {
   return cleanTitle(decodeEntities(match[1]));
 }
 
-async function withTimeout(promise, ms) {
-  if (!(ms > 0)) return promise;
+async function withTitleTimeout(promise) {
   let timer;
   const timeout = new Promise(function (_, reject) {
-    timer = setTimeout(function () { reject(new Error("title request timed out")); }, ms);
+    timer = setTimeout(function () { reject(new Error("title request timed out")); }, TITLE_TIMEOUT_MS);
   });
   try {
     return await Promise.race([promise, timeout]);
@@ -183,7 +163,7 @@ async function withTimeout(promise, ms) {
   }
 }
 
-async function fetchTitle(url, nodi, call, timeoutMs) {
+async function fetchTitle(url, nodi, call) {
   let response;
   let stopped = false;
   const read = (async () => {
@@ -224,7 +204,7 @@ async function fetchTitle(url, nodi, call, timeoutMs) {
     return extractTitle(all, response.headers, truncated);
   })();
   try {
-    return await withTimeout(read, timeoutMs);
+    return await withTitleTimeout(read);
   } finally {
     stopped = true;
     if (response) response.close();
@@ -238,11 +218,11 @@ export async function addLink(input, call, nodi, options = {}) {
   const old = parseRecord(await nodi.data.get(key, call));
   const current = options.now ? options.now() : new Date();
   let stored = { url, title: old ? old.title : "", saved: current.toISOString() };
-  await setRecord(nodi.data, key, stored, call);
+  await nodi.data.set(key, stored, call);
 
   let title = "";
   try {
-    title = await fetchTitle(url, nodi, call, options.fetchTimeoutMS === undefined ? TITLE_TIMEOUT_MS : options.fetchTimeoutMS);
+    title = await fetchTitle(url, nodi, call);
   } catch (err) {
     title = "";
   }

@@ -19,6 +19,7 @@ const {
 const GOOD_KEY_1 = 'link.' + 'a'.repeat(64);
 const GOOD_KEY_2 = 'link.' + 'b'.repeat(64);
 const GOOD_KEY_3 = 'link.' + 'c'.repeat(64);
+const GOOD_KEY_4 = 'link.' + 'd'.repeat(64);
 
 describe('Saved Links UI model', () => {
   it('validates untrusted nodi.data records and rejects bad keys, shapes, timestamps, and non-http(s) schemes', () => {
@@ -96,9 +97,11 @@ describe('Saved Links UI model', () => {
     );
   });
 
-  it('re-reads during initial load when a data.changed event arrives mid-flight instead of overwriting with stale data', async () => {
+  it('keeps changes that arrive during the initial load and reads the other links once', async () => {
     const backing = new Map([
       [GOOD_KEY_1, { url: 'https://example.com/one', title: 'Old Title', saved: '2026-12-26T01:00:00.000Z' }],
+      [GOOD_KEY_3, { url: 'https://example.com/three', title: 'Third', saved: '2026-12-26T03:00:00.000Z' }],
+      [GOOD_KEY_4, { url: 'https://example.com/four', title: 'Fourth', saved: '2026-12-26T04:00:00.000Z' }],
     ]);
     let listCalls = 0;
     let releaseFirstGet = () => {};
@@ -128,21 +131,24 @@ describe('Saved Links UI model', () => {
     await new Promise((r) => setTimeout(r, 0));
 
     // Concurrent change arrives while initial load is in flight:
-    // GOOD_KEY_1 gets a new title and GOOD_KEY_2 is added.
+    // GOOD_KEY_1 gets a new title, GOOD_KEY_2 is added and GOOD_KEY_3 is removed.
     const updated1 = { url: 'https://example.com/one', title: 'New Title', saved: '2026-12-26T01:00:00.000Z' };
     const added2 = { url: 'https://example.com/two', title: 'Second', saved: '2026-12-26T02:00:00.000Z' };
     backing.set(GOOD_KEY_1, updated1);
     backing.set(GOOD_KEY_2, added2);
     store.applyChange(GOOD_KEY_1, updated1);
     store.applyChange(GOOD_KEY_2, added2);
+    store.applyChange(GOOD_KEY_3, undefined);
 
     // Release the stale first get() and let loadInitial finish.
     releaseFirstGet();
     await loading;
 
-    assert.equal(listCalls, 2, 'must re-read once after concurrent change');
+    assert.equal(listCalls, 1);
     assert.equal(store.records.get(GOOD_KEY_1)?.title, 'New Title');
     assert.equal(store.records.get(GOOD_KEY_2)?.title, 'Second');
+    assert.equal(store.records.has(GOOD_KEY_3), false);
+    assert.equal(store.records.get(GOOD_KEY_4)?.title, 'Fourth');
   });
 
   it('recovers keyboard focus after row removal: next Remove, then previous Remove, then input; keeps focus while removing', () => {

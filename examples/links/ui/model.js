@@ -111,14 +111,14 @@ export function sortLinks(records) {
 
 /**
  * Manages the live map of validated links backed by `nodi.data`.
- * Reads once on open; if a `data.changed` event arrives while reading, re-reads
- * instead of overwriting newer changes with a stale snapshot.
+ * Reads once on open. Keys that change while it reads keep the newer value.
  * @param {{ list: () => Promise<string[]>, get: (key: string) => Promise<unknown> }} dataApi
  */
 export function createLinkStore(dataApi) {
   /** @type {Map<string, { key: string, url: string, title: string, saved: string, savedMs: number }>} */
   const records = new Map();
-  let changeVersion = 0;
+  /** @type {Set<string> | null} Keys changed while loadInitial reads. */
+  let changed = null;
 
   /**
    * Applies one `data.changed` update. Returns true if the key belongs to Saved Links.
@@ -127,7 +127,7 @@ export function createLinkStore(dataApi) {
    */
   function applyChange(key, value) {
     if (!isLinkKey(key)) return false;
-    changeVersion += 1;
+    changed?.add(key);
     if (value === undefined) {
       records.delete(key);
     } else {
@@ -138,23 +138,20 @@ export function createLinkStore(dataApi) {
     return true;
   }
 
-  /**
-   * Reads all links once on startup. Repeats if any `applyChange` arrived mid-read.
-   */
+  /** Reads all links once on startup. */
   async function loadInitial() {
-    for (;;) {
-      const versionBefore = changeVersion;
+    const skip = new Set();
+    changed = skip;
+    try {
       const keys = (await dataApi.list()).filter(isLinkKey);
       const values = await Promise.all(keys.map((k) => dataApi.get(k)));
-      if (changeVersion !== versionBefore) {
-        continue;
-      }
-      records.clear();
       for (let i = 0; i < keys.length; i += 1) {
+        if (skip.has(keys[i])) continue;
         const parsed = validateLinkRecord(keys[i], values[i]);
         if (parsed) records.set(parsed.key, parsed);
       }
-      return;
+    } finally {
+      changed = null;
     }
   }
 

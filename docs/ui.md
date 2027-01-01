@@ -54,8 +54,8 @@ in `idle` (the default) or retry in `failed`. In `idle`, `variant` accepts `prim
 In `progress`, the button rounds `value` to a whole percentage and limits it to 0 through 100.
 Hover over it or focus it with the keyboard to show **Cancel**. Touch screens have a separate
 cancel button. Listen for `cancel` directly on `ui-progress-button` to stop the task. The event
-does not bubble. In `busy`, the button shows your text and ignores clicks. `disabled` blocks
-both actions in any state.
+does not bubble. In `busy`, the button shows a spinner and ignores clicks. Screen readers read your
+text. `disabled` blocks both actions in any state.
 
 Give `ui-plugin-card` a `name` slot and add `icon`, `description`, `badge`, `stars` and `action` as needed.
 Listen for `open` directly on the card to show details. A click, Enter or Space fires `open`, which

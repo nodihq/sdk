@@ -46,8 +46,8 @@ jobs:
       - name: Download and verify Nodi
         working-directory: ${{ runner.temp }}
         run: |
-          curl -fsSL https://github.com/nodihq/nodi-releases/releases/download/v0.1.2/nodi-0.1.2-linux-amd64.zip -o nodi.zip
-          echo '28c070d122c521805ba2568affe7131a71ef1da366721866e644cff9af0275bc  nodi.zip' | sha256sum -c -
+          curl -fsSL https://github.com/nodihq/nodi-releases/releases/download/v0.1.3/nodi-0.1.3-linux-amd64.zip -o nodi.zip
+          echo 'b7de894668cd3e4390875f60c3d6f6a2face6991417dab686b61ab6e18b8aedf  nodi.zip' | sha256sum -c -
           unzip -q nodi.zip nodi
 
       - name: Pack the plugin

@@ -263,16 +263,22 @@ describe("addLink", () => {
 
   it("keeps the stored link if adding its fetched title has no room", async () => {
     let sets = 0;
+    let attemptedTitle;
     const { nodi, store } = fakeNodi({
       fetchImpl: async () => page({ chunks: [bytes("<title>New title</title>")] }),
     });
     const originalSet = nodi.data.set.bind(nodi.data);
     nodi.data.set = async (key, value, c) => {
       sets++;
-      if (sets === 2) throw Object.assign(new Error("too large"), { code: ErrorCode.TOO_LARGE });
+      if (sets === 2) {
+        attemptedTitle = value.title;
+        throw Object.assign(new Error("too large"), { code: ErrorCode.TOO_LARGE });
+      }
       return originalSet(key, value, c);
     };
     const out = await addLink({ url: "https://example.com/title" }, call, nodi, { now: fixedNow });
+    assert.equal(sets, 2);
+    assert.equal(attemptedTitle, "New title");
     assert.equal(out.title, "");
     assert.equal(store.size, 1);
     assert.equal(store.get([...store.keys()][0]).title, "");

@@ -299,15 +299,15 @@ func TestParseRange(t *testing.T) {
 }
 
 func TestDecodeState(t *testing.T) {
-	if state := decodeState(nil); state.Points == nil || len(state.Points) != 0 || state.Last != nil {
-		t.Fatalf("nil = %+v", state)
+	if state, err := decodeState(nil); err != nil || state.Points == nil || len(state.Points) != 0 || state.Last != nil {
+		t.Fatalf("nil = %+v, %v", state, err)
 	}
-	if state := decodeState(json.RawMessage(`not json`)); state.Points == nil || len(state.Points) != 0 {
-		t.Fatalf("invalid = %+v", state)
+	if state, err := decodeState(json.RawMessage(`{"points":{}}`)); err == nil {
+		t.Fatalf("unreadable data gave %+v", state)
 	}
 	raw := json.RawMessage(`{"last":{"run":"r","busyMs":1,"totalMs":2},"points":[{"t":"2026-12-26T10:00:00Z","cpu":12.5}]}`)
-	state := decodeState(raw)
-	if state.Last == nil || state.Last.Run != "r" || len(state.Points) != 1 || state.Points[0].CPU == nil || *state.Points[0].CPU != 12.5 {
-		t.Fatalf("state = %+v", state)
+	state, err := decodeState(raw)
+	if err != nil || state.Last == nil || state.Last.Run != "r" || len(state.Points) != 1 || state.Points[0].CPU == nil || *state.Points[0].CPU != 12.5 {
+		t.Fatalf("state = %+v, %v", state, err)
 	}
 }

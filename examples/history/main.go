@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"math"
 	"time"
 
@@ -126,7 +127,10 @@ func takeSample(ctx context.Context, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	state := decodeState(raw)
+	state, err := decodeState(raw)
+	if err != nil {
+		return err
+	}
 	recordSample(&state, metrics, now)
 	data, err := json.Marshal(state)
 	if err != nil {
@@ -152,15 +156,19 @@ func readMetrics(ctx context.Context) (metrics, error) {
 	return result, nil
 }
 
-func decodeState(raw json.RawMessage) historyState {
+// decodeState fails for data it cannot read, so that the next sample does not
+// replace it.
+func decodeState(raw json.RawMessage) (historyState, error) {
 	var state historyState
-	if len(raw) > 0 && json.Unmarshal(raw, &state) != nil {
-		state = historyState{}
+	if len(raw) > 0 {
+		if err := json.Unmarshal(raw, &state); err != nil {
+			return historyState{}, fmt.Errorf("cannot read the stored history: %w", err)
+		}
 	}
 	if state.Points == nil {
 		state.Points = []point{}
 	}
-	return state
+	return state, nil
 }
 
 // recordSample appends one point and removes points older than seven days or
@@ -247,7 +255,10 @@ func history(ctx context.Context, input json.RawMessage, _ nodi.Invocation) (jso
 	if err != nil {
 		return nil, err
 	}
-	state := decodeState(raw)
+	state, err := decodeState(raw)
+	if err != nil {
+		return nil, err
+	}
 	data, err := json.Marshal(queryHistory(state.Points, from, to))
 	if err != nil {
 		return nil, err

@@ -198,7 +198,8 @@ Response headers have at most 64 KiB. Each plugin has eight places, held until t
 ends. More requests wait in order. Nodi follows up to ten redirects. It drops `Authorization` and
 `Cookie` on a change of host or a downgrade from HTTPS to HTTP.
 
-`nodi.openLink` still requires `internet` and opens links in the browser. Its rules are separate.
+`nodi.openLink` still requires `internet`. It opens links in the browser or in other programs. Its rules are
+separate, see [Links](windows.md#links).
 
 ### WebSockets
 

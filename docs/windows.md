@@ -58,7 +58,10 @@ Use `message` for diagnostics. An app writes its own text for the user.
 
 ## Window lifetime
 
-The sandbox allows scripts, forms and fullscreen. The page stays hidden until it is ready.
+The sandbox allows scripts, forms and fullscreen. In versions of Nodi newer than 0.1.2 it also allows
+pointer lock, screen orientation lock, the Presentation API and `print()`. Use `<ui-dialog>` instead of
+`alert()`, `confirm()` and `prompt()`, which some browsers block in a plugin window.
+The page stays hidden until it is ready.
 A window just opened here gets autoplay. A restored window or one from another computer needs a press
 before `play()` succeeds. Minimizing hides the window and leaves it running.
 A plugin window has no network access. The panel refuses navigation to another site. Use [a backend](backends.md) for network requests.
@@ -187,8 +190,7 @@ The panel skips all three checks for `system.shell` `attach` when you
 
 The panel applies the same checks to `nodi.files.open`, `nodi.devices.copy`, `mkdir`, `rename` and `remove` of `system.files` through
 `nodi.devices.call`, `nodi.microphone.open`, `nodi.previewImage` and `nodi.openLink`. Only a plugin with `internet` may call `nodi.openLink`.
-It opens at most one page per press or key, and the address must be an `http` or `https` URL that is not the control panel's
-own address. All of it is checked when the request arrives. An app that removes several files therefore sends all
+It opens at most one link per press or key, see [Links](#links). All of it is checked when the request arrives. An app that removes several files therefore sends all
 requests in the handler of the one press, at most 200 of them. The panel holds them and has at most 4 under way at a
 time for each window. Those that wait are dropped when the window is removed or fails, or when the app cancels them.
 
@@ -206,6 +208,26 @@ window and gives it focus first. The panel and SDK each wait up to 200 ms for fo
   focus **within the page**, also when the browser itself has none. That holds for one call only: the first `nodi.devices.copy` with the
   `files` of this drop. Another call, another ID, and `Continue` or `Replace`, which the user presses, follow the usual conditions.
   What counts is the event `drop` on the panel's own layer, made by the browser (`isTrusted`).
+
+## Links
+
+Call `nodi.openLink` during a [user action](#user-actions). It needs the `internet` permission.
+
+```js
+await nodi.openLink('https://example.com/');
+await nodi.openLink('https://example.com/login', { size: { width: 480, height: 640 } });
+await nodi.openLink('vscode://file/home/me/notes.txt');
+```
+
+An `http` or `https` page opens in a new browser tab. With `size`, in CSS pixels, it opens in a separate window.
+The page gets no `window.opener`.
+
+In versions of Nodi newer than 0.1.2, other links such as `mailto:`, `vscode:` or `steam:` open in the program for
+them on the computer with the browser. `size` is for web pages only and is also newer than 0.1.2. The browser may ask
+the user first. Nothing happens if no program handles the link. Your plugin cannot find out whether a program
+opened, so do not report success.
+
+A `javascript:` address is refused with `BAD_REQUEST`.
 
 ## Image preview
 
@@ -249,7 +271,7 @@ The version is the last known Nodi version or `null`. The upgrade status is `nul
 
 | Call | Meaning |
 |---|---|
-| `nodi.openLink(url)` | Asks the control panel to open an `http` or `https` address in a new tab or window (`noopener,noreferrer`), at most once per press or key, see [User actions](windows.md#user-actions). Only plugins with `internet` may call it, and the panel's own address is refused with `DENIED`. |
+| `nodi.openLink(url, { size }?)` | Asks the control panel to open a link in the browser or in another program, at most once per press or key, see [Links](#links) and [User actions](#user-actions). Only plugins with `internet` may call it. |
 | `nodi.microphone.open()` | Opens the default microphone after a press in a plugin window. Returns `mic` with the sample rate in Hz (`rate`) and channel count (`channels`). |
 | `mic.read()` | Resolves to the next `Int16Array` of interleaved PCM samples, or `null` when capture ends. |
 | `mic.close()` | Stops capture and discards unread samples. Safe to call again. |

@@ -3,7 +3,7 @@
 | Permission | What the user reads | What it allows |
 |---|---|---|
 | `devices` | Read device information | the list of devices, `system.info`, `system.metrics` |
-| `internet` | Use the internet | `fetch` and WebSockets to the internet, see [Internet access](backends.md#internet-access) |
+| `internet` | Use the internet and open links, including in other apps | `fetch` and WebSockets to the internet, see [Internet access](backends.md#internet-access), and `nodi.openLink`, see [Links](windows.md#links) |
 | `local-network`, from `"localNetwork": true` | Use the local network of every device where the plugin runs: routers, printers and other devices there, and services on the device itself | `fetch` and WebSockets to local addresses |
 | `microphone` | Use the microphone in the browser | `nodi.microphone.open()` after a press in a window, see [Microphone](windows.md#microphone) |
 | `panel` | Change the control panel | See and change everything in app windows and do everything the user can do in the panel, including files and terminals while the admin is logged in. |

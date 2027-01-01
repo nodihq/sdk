@@ -58,15 +58,15 @@ Use `message` for diagnostics. An app writes its own text for the user.
 
 ## Window lifetime
 
-The sandbox allows scripts, forms and fullscreen. In versions of Nodi newer than 0.1.2 it also allows
-pointer lock, screen orientation lock, the Presentation API and `print()`. Use `<ui-dialog>` instead of
-`alert()`, `confirm()` and `prompt()`, which some browsers block in a plugin window.
+The sandbox allows scripts, forms, fullscreen, pointer lock, screen orientation lock, the Presentation API and
+`print()`. Use `<ui-dialog>` instead of `alert()`, `confirm()` and `prompt()`, which some browsers block in a
+plugin window.
 The page stays hidden until it is ready.
 A window just opened here gets autoplay. A restored window or one from another computer needs a press
 before `play()` succeeds. Minimizing hides the window and leaves it running.
 A plugin window has no network access. The panel refuses navigation to another site. Use [a backend](backends.md) for network requests.
 
-Plugin windows can run WebAssembly in versions of Nodi newer than 0.1.2.
+Plugin windows can run WebAssembly.
 Bundle the WebAssembly bytes in a JavaScript module because the window cannot use `fetch` to load
 a `.wasm` file. The sandbox still blocks `eval` and `new Function`.
 
@@ -222,10 +222,9 @@ await nodi.openLink('vscode://file/home/me/notes.txt');
 An `http` or `https` page opens in a new browser tab. With `size`, in CSS pixels, it opens in a separate window.
 The page gets no `window.opener`.
 
-In versions of Nodi newer than 0.1.2, other links such as `mailto:`, `vscode:` or `steam:` open in the program for
-them on the computer with the browser. `size` is for web pages only and is also newer than 0.1.2. The browser may ask
-the user first. Nothing happens if no program handles the link. Your plugin cannot find out whether a program
-opened, so do not report success.
+Other links such as `mailto:`, `vscode:` or `steam:` open in the program for them on the computer with the browser.
+`size` is for web pages only. The browser may ask the user first. Nothing happens if no program handles the link.
+Your plugin cannot find out whether a program opened, so do not report success.
 
 A `javascript:` address is refused with `BAD_REQUEST`.
 

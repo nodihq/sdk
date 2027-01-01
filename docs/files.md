@@ -116,9 +116,9 @@ See [Dragging](interaction.md#dragging) for the drop arguments.
 
 | Call | Meaning |
 |---|---|
-| `nodi.devices.copy({ from: { device, paths }, to: { device, path, names? }, replace?, signal? })` | Copies files and directories into the directory `to.path`, after the user asked for it, see [User actions](windows.md#user-actions). Any two devices, also twice the same. `replace` replaces files that exist with other content. Resolves to a copy once the first path was answered, whatever the answer was. `signal` counts only until then. |
+| `nodi.devices.copy({ from: { device, paths }, to: { device, path, names? }, replace?, keepBoth?, signal? })` | Copies files and directories into the directory `to.path`, after the user asked for it, see [User actions](windows.md#user-actions). Any two devices, also twice the same. Files whose names exist are not copied, unless `replace` replaces them or `keepBoth` gives the new ones another name. Resolves to a copy once the first path was answered, whatever the answer was. `signal` counts only until then. |
 | `nodi.devices.copy({ from: { text }, to: { device, path, names: [name] }, signal? })` | Creates a text file with this content and name. |
-| `nodi.devices.copy({ from: { files, indexes? }, to: { device, path }, replace?, signal? })` | Copies what was dropped on this window from outside of the browser. `files` is the ID from `onDrop` and `indexes` selects items from the drop. Needs the permission for `write` of `system.files`. Optional `onReading(name)` reports the directory whose names are being read, and `null` once that is done. |
+| `nodi.devices.copy({ from: { files, indexes? }, to: { device, path, names? }, replace?, keepBoth?, signal? })` | Copies what was dropped on this window from outside of the browser. `files` is the ID from `onDrop` and `indexes` selects items from the drop. Needs the permission for `write` of `system.files`. Optional `onReading(name)` reports the directory whose names are being read, and `null` once that is done. |
 | `copy.onProgress(fn)` | Calls `fn({ index, path, bytes, size, checking, copied, sent })`: which of `paths` it is at, the file, how many files are done, and the bytes that this copy has written so far, for the speed. At most 4 times a second. Returns a function that ends it. |
 | `copy.done` | A promise of the result when it is over, also when files failed. Rejects if it ended early. `error.result` is then what was done until then, if the program could still say it, and `error.device` the device that it is about, if it is about one. |
 | `copy.cancel()` | Ends it. `done` rejects with `CANCELED`. Safe to call again. |
@@ -126,8 +126,12 @@ See [Dragging](interaction.md#dragging) for the drop arguments.
 The app needs `read`, `write` and `copy` of `system.files` in its list, and for a text file or `files` from outside of the browser only `write`. The program copies, not the page, so an
 app never waits for bytes and never sees any.
 
-- `paths` has 1 to 200 paths. `names` gives the copies other names, one for each path. It is only for copies within one device, and for text files, and
-  excludes `replace`. Each is a single name: an empty one, `.`, `..` and one with a separator are `BAD_REQUEST`. A text has 1 byte to 1 MiB as UTF-8.
+- `paths` has 1 to 200 paths. `names` gives the copies other names, one for each path or dropped item. Each is a single name: an empty one, `.`, `..` and one with a separator are `BAD_REQUEST`. A text has 1 byte to 1 MiB as UTF-8.
+- Only the name decides whether a file exists, not its size, time or content. A directory goes into one with the same name.
+  With `keepBoth` a new file whose name is taken becomes `report (2).pdf`, `report (3).pdf` and so on, also in directories
+  below. It excludes `replace`, and a text file takes neither: its name always gets such a number.
+- Choose `keepBoth` for the first copy. A directory that was copied once and is copied again with `keepBoth` ends up with a second
+  one of every file that the first copy brought.
 - A path or a name is a string, or `{ base64 }` if it is not valid UTF-8. An app passes it on as it came and never makes a string of it for
   anything but showing it.
 - A copy from `files` takes the whole drop by default. To copy a subset, pass `from.indexes` with the zero-based indexes of the dropped

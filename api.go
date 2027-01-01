@@ -185,24 +185,6 @@ type FetchResponse struct {
 	Headers Headers `json:"headers"`
 }
 
-func upload(ctx context.Context, method string, params any, body io.Reader, out bool) (*request, error) {
-	r, err := current.begin(ctx, method, params, body != nil, out)
-	if err != nil {
-		return nil, err
-	}
-	if body != nil {
-		if _, err := io.Copy(r.stream, body); err != nil {
-			current.cancel(r, err)
-			return nil, err
-		}
-		if err := r.stream.Close(); err != nil {
-			current.cancel(r, err)
-			return nil, err
-		}
-	}
-	return r, nil
-}
-
 // Fetch sends an HTTP request and returns its headers and readable response body.
 func Fetch(ctx context.Context, url string, opt FetchOptions) (FetchResponse, *Stream, error) {
 	var response FetchResponse
@@ -265,8 +247,16 @@ func Hash(ctx context.Context, algorithm string, src io.Reader) ([]byte, error) 
 	if src == nil {
 		src = bytes.NewReader(nil)
 	}
-	r, err := upload(ctx, "hash", map[string]any{"algorithm": algorithm}, src, false)
+	r, err := current.begin(ctx, "hash", map[string]any{"algorithm": algorithm}, true, false)
 	if err != nil {
+		return nil, err
+	}
+	if _, err := io.Copy(r.stream, src); err != nil {
+		current.cancel(r, err)
+		return nil, err
+	}
+	if err := r.stream.Close(); err != nil {
+		current.cancel(r, err)
 		return nil, err
 	}
 	data, err := r.wait()

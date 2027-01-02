@@ -105,8 +105,9 @@ or `themes`.
 - Optional `close` is `"remove"` (the default), `"minimize"` or `"ask"`.
 - Optional `tabs: true` allows grouping windows of the same plugin and type. It requires `multiple: true` and defaults to `false`.
 - Optional `opens` lists the file types a window can receive. A non-empty list requires `multiple: true`. Each of
-  at most 100 entries is `*` (any file) or a lowercase extension without a dot matching `^[a-z0-9_-]{1,32}$`.
-  Both can appear together. Each entry, including `*`, may occur only once in the app. The default is an empty list.
+  at most 100 entries is a lowercase extension without a dot matching `^[a-z0-9_-]{1,32}$`, `.none` (files without
+  an extension) or `*` (any file). List only what the window can open. Each entry may occur only once in the app.
+  The default is an empty list.
   See [Opening files](files.md#opening-files) for the startup arguments.
 - Optional `dropped: true` receives files dropped from outside the browser. It requires a nonempty `opens` list and defaults to `false`.
   Invalid `opens` and `dropped` declarations reject the package.

@@ -129,7 +129,7 @@
         "size": { "$ref": "#/definitions/size" },
         "minSize": { "$ref": "#/definitions/size" },
         "multiple": { "type": "boolean" },
-        "opens": { "type": "array", "maxItems": 100, "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9_-]{1,32}|\\*)$" } },
+        "opens": { "type": "array", "maxItems": 100, "uniqueItems": true, "items": { "type": "string", "pattern": "^([a-z0-9_-]{1,32}|\\.none|\\*)$" } },
         "dropped": { "type": "boolean" },
         "tabs": { "type": "boolean" },
         "close": { "enum": ["remove", "minimize", "ask"] },

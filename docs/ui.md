@@ -192,8 +192,12 @@ pass changes from other windows to the returned object's `setWidth(width)`, and 
 ## Notices
 
 Include `/sdk/app.css` for their appearance. Call `nodi.notices.attach(content, restoreFocus?)` once with an element
-in the page to make space for a stack above or below it. Without an attachment the stack floats at the window edge.
-Settings moves the stack while keeping its buttons and their focus. Notices stack in the order they were shown.
+in the page to make space for a notice above or below it. Without an attachment the notice floats at the window edge.
+Settings moves the notice while keeping its buttons and their focus.
+
+A new notice slides in from the window edge. If it closes by itself and so does the one next to it, it covers and ends that
+one. Notices that stay until closed are pushed further into the window and remain visible. Showing the same `done` or
+`error` again replaces an earlier one that stays.
 
 Give `nodi.notices.show` a `kind` of `done`, `error`, `question` or `progress`, and a nonempty `text` summary.
 Optional `detail` and `note` add lines. `items` is an array of `{ name, reason? }`, with `monoItems` for paths shown
@@ -201,9 +205,10 @@ in a fixed-width font. `progress` is a fraction from 0 to 1, or `null` for indet
 Actions are `{ label, run, variant?, disabled?, title? }`, with `primary` and `danger` variants.
 `run(event)` runs during the button's click event. `update` changes the given fields. Pass `undefined` to clear an optional field.
 
-A `done` notice closes after five seconds of visible time. The line at its lower edge shows the remaining time, except
+`done` and `error` notices close after five seconds of visible time. The user can choose another time and which of the two
+close. An error with actions or `items` stays until closed, as do `question` and `progress`. The line at its lower edge shows the remaining time, except
 with reduced motion. Hover, focus inside the notice, minimizing the window or switching browser tabs pauses the timer.
-`error`, `question` and `progress` stay until closed. `done` and `error` include `Dismiss`.
+`done` and `error` include `Dismiss`.
 Questions and errors are announced immediately. Progress announces its opening text without repeating progress updates.
 If the notice has focus when it closes, the SDK calls `restoreFocus()` or focuses the attached element.
 Use `hasFocus()` on a handle to check whether focus is inside the notice, and `focus(label)` to focus an action.
@@ -224,9 +229,8 @@ open. Avoid sending one if your window already showed it. Use the same `id` on e
 shared reminder. Clicking opens the requested window when available. A panel opened later shows
 missed notifications as unread in Notifications.
 
-Desktop notices never take focus. The user can reach them with Tab. A `done` notice lasts five seconds of visible time. Hover, focus
-inside or a hidden browser tab pauses the timer. Errors and questions stay until dismissed
-or until the window opens. History keeps the latest 200 entries per browser. Opening the window or
+Desktop notices never take focus. The user can reach them with Tab. `done` and `error` notices close after the same time, and hover, focus
+inside or a hidden browser tab pauses the timer. Questions stay until dismissed or until the window opens. History keeps the latest 200 entries per browser. Opening the window or
 dismissing a notice marks it read. Opening Notifications marks all read.
 
 If permitted, the browser shows a notification when the panel is in the background or lacks focus.

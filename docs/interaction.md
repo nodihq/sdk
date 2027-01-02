@@ -43,7 +43,7 @@ Pass the selected text or an empty string. Copy appears for a nonempty selection
   `{ action: 'copy' }`. A failed write returns `null`. Select all returns `{ action: 'selectAll' }`.
 - Only choosing Paste reads the clipboard. The result is `{ action: 'paste', text }` or `{ action: 'paste', denied: true }`
   if the browser refused the read. On denial the SDK shows `Press Ctrl+V to paste` (`Press Cmd+V to paste` on Mac)
-  for five seconds in the window. The hint stays local and is excluded from notification history. Canceling returns `null`.
+  for a few seconds in the window. The hint stays local and is excluded from notification history. Canceling returns `null`.
 - The SDK restores the selection and focus, then applies the choice. Cut and Paste fire `input` and can be undone.
   Password fields offer neither Cut nor Copy and their contents never go to the panel.
 

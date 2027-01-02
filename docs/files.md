@@ -46,8 +46,8 @@ Files asks the user to select fewer files.
 
 The extension is the lowercase part after the last dot in the name. For `a.tar.gz` it is `gz`. A name
 without a dot, with its last dot at the start (`.bashrc`) or with a trailing dot has no extension.
-Only `*` matches those files. Among ready apps, a saved choice takes precedence, then an explicit
-extension, then `*`. Ties favor built-in apps, then the smaller app ID in lexical order. A saved choice
+`.none` and `*` match those files. Among ready apps, a saved choice takes precedence, then an explicit
+extension or `.none`, then `*`. Ties favor built-in apps, then the smaller app ID in lexical order. A saved choice
 for a disabled, removed or unavailable app applies again when that app is ready.
 
 `Open with…` opens a second menu of matching apps, marking the default. Choose one to open all the
